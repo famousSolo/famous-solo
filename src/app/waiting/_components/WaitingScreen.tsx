@@ -5,19 +5,19 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppBar } from "@/components/sosol/AppBar";
 import { btn, pill } from "@/components/sosol/BottomCTA";
-import { DevPhase } from "@/components/sosol/DevPhase";
 import { SCHEDULE } from "@/lib/schedule";
-import { currentPhase, isUnsealedPhase } from "@/lib/mock/state";
+import { currentPhase, isUnsealedPhase } from "@/lib/my-state";
+import { createClient } from "@/lib/supabase/client";
 
 /**
  * 대기실: 카운트다운 + 함께 기다리는 사람 수 → 0시에 동시 개봉
- * TODO(DB): 접속자 수는 Supabase Realtime Presence (로드맵 "23:50 대기실 + 동시 접속 카운터")
+ * 함께 기다리는 사람 수는 Supabase Realtime Presence 로 센다 (이 화면을 열어 둔 사람 수, DB 저장 없음)
  */
 export function WaitingScreen() {
   const router = useRouter();
   const [left, setLeft] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
-  const [people, setPeople] = useState(1284);
+  const [people, setPeople] = useState(1);
   const [opening, setOpening] = useState(false);
 
   useEffect(() => {
@@ -28,11 +28,24 @@ export function WaitingScreen() {
     };
     tick();
     const t = setInterval(tick, 1000);
-    // 가짜 접속자 수
-    const p = setInterval(() => setPeople(1200 + Math.floor(Math.random() * 600)), 2500);
+    return () => clearInterval(t);
+  }, []);
+
+  // 실시간 접속자 수
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase.channel("waiting-room", {
+      config: { presence: { key: crypto.randomUUID() } },
+    });
+    channel
+      .on("presence", { event: "sync" }, () => {
+        setPeople(Math.max(1, Object.keys(channel.presenceState()).length));
+      })
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") void channel.track({ at: Date.now() });
+      });
     return () => {
-      clearInterval(t);
-      clearInterval(p);
+      void supabase.removeChannel(channel);
     };
   }, []);
 
@@ -95,7 +108,6 @@ export function WaitingScreen() {
           )}
         </div>
       </main>
-      <DevPhase />
     </>
   );
 }

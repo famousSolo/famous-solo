@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppBar } from "@/components/sosol/AppBar";
-import { DevPhase } from "@/components/sosol/DevPhase";
 import { LinkIcon } from "@/components/sosol/icons";
 import { TabBar } from "@/components/sosol/TabBar";
 import { toast, Toaster } from "@/components/sosol/Toast";
@@ -23,7 +22,13 @@ export function TreeScreen() {
   const [readAll, setReadAll] = useState(false);
 
   const load = useCallback(async () => {
-    const t = await getMyTree();
+    let t: MyTree | null;
+    try {
+      t = await getMyTree();
+    } catch {
+      toast("내 트리를 불러오지 못했어요. 잠시 후 다시 시도해 주세요", 4000);
+      return;
+    }
     setTree(t);
     if (!t) return;
     let done = false;
@@ -138,7 +143,6 @@ export function TreeScreen() {
       <main className="px-5 pt-3 pb-8">{body}</main>
       <TabBar active="tree" />
       <Toaster />
-      <DevPhase />
     </>
   );
 }

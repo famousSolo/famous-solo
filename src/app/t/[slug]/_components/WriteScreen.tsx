@@ -7,13 +7,14 @@ import { AppBar } from "@/components/sosol/AppBar";
 import { BottomCTA, btn, pill } from "@/components/sosol/BottomCTA";
 import { toast, Toaster } from "@/components/sosol/Toast";
 import { ANSWER_MAX_LENGTH, QUESTIONS, type QuestionKey } from "@/lib/questions";
-import type { Ornament } from "@/lib/mock/db";
 import {
   deleteOrnament,
   ensureAnonUser,
   getMyOrnament,
   getTree,
   saveOrnament,
+  switchToAnonForDev,
+  type Ornament,
   type OrnamentForm,
   type TreeInfo,
 } from "../data";
@@ -32,21 +33,20 @@ export function WriteScreen() {
   const [mine, setMine] = useState<Ornament | null>(null);
   const [form, setForm] = useState<OrnamentForm>(EMPTY);
   const [done, setDone] = useState(false);
-  const [asFriend, setAsFriend] = useState(false); // 개발용: 내 트리에 친구로 써보기
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     (async () => {
       const t = await getTree(slug);
       setTree(t);
-      if (!t) return;
+      if (!t || t.isMine) return;
       await ensureAnonUser();
       const o = await getMyOrnament(t.treeId);
       setMine(o);
       if (o)
         setForm({
           authorNickname: o.author_nickname,
-          questionKey: o.question_key,
+          questionKey: o.question_key as QuestionKey,
           answer: o.answer,
           cupidStamp: o.cupid_stamp,
           isSecret: o.is_secret,
@@ -66,7 +66,9 @@ export function WriteScreen() {
       setDone(true);
       scrollTo(0, 0);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "문제가 생겼어요");
+      toast(e instanceof Error ? e.message : "문제가 생겼어요", 4000);
+      // 저장은 됐는데 검수에서 거절된 경우 다음 저장이 새 글이 아니라 수정이 되도록
+      setMine(await getMyOrnament(tree.treeId).catch(() => mine));
     } finally {
       setBusy(false);
     }
@@ -74,7 +76,12 @@ export function WriteScreen() {
 
   async function remove() {
     if (!mine || !tree) return;
-    await deleteOrnament(mine.id);
+    try {
+      await deleteOrnament(mine.id);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "문제가 생겼어요");
+      return;
+    }
     setMine(null);
     setForm(EMPTY);
     toast("글을 지웠어요");
@@ -89,14 +96,21 @@ export function WriteScreen() {
         </Link>
       </Message>
     );
-  if (tree.isMine && !asFriend)
+  if (tree.isMine)
     return (
       <Message title="내 트리예요" sub="친구들에게 이 링크를 보내주세요!">
         <Link href="/tree" className={btn.primary}>
           내 트리 보기
         </Link>
         {process.env.NODE_ENV !== "production" && (
-          <button type="button" className={btn.link} onClick={() => setAsFriend(true)}>
+          <button
+            type="button"
+            className={btn.link}
+            onClick={async () => {
+              await switchToAnonForDev();
+              window.location.reload();
+            }}
+          >
             개발용: 친구 입장으로 써보기
           </button>
         )}

@@ -59,7 +59,9 @@ const RUDOLF_HOME = { x: W / 2, y: H / 2 - 40 };
 const MM_W = 82,
   MM_H = 68;
 const JOY_MAX = 46;
-const BOTS = ["산타지망생", "캐롤중독", "눈오리"]; // TODO(DB): Realtime 으로 실제 접속자
+// 개발 중에만 보이는 가짜 산책자. 배포에서는 가짜 사람을 보여주지 않는다
+// TODO: Supabase Realtime Presence 로 실제 접속자 위치 보여주기
+const BOTS = process.env.NODE_ENV === "production" ? [] : ["산타지망생", "캐롤중독", "눈오리"];
 
 export function startForest(
   P: PhaserModule,

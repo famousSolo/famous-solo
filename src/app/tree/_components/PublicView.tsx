@@ -40,6 +40,8 @@ export function PublicView({
             await withdrawTree();
             toast("숲에서 비공개로 바꿨어요");
             onChanged();
+          } catch (e) {
+            toast(e instanceof Error ? e.message : "문제가 생겼어요", 4000);
           } finally {
             setBusy(false);
           }

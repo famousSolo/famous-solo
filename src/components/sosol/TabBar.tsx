@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { myState } from "@/lib/mock/state";
+import { getMyState } from "@/lib/my-state";
 import { ChatIcon, ForestIcon, TreeIcon } from "./icons";
 
 type Tab = "tree" | "forest" | "chat";
@@ -46,12 +46,6 @@ export function TabBar({ active, dot }: { active: Tab; dot?: Tab }) {
   const [tour, setTour] = useState<number | null>(null);
 
   useEffect(() => {
-    // TODO(DB): myState() 대신 서버에서 상태를 계산해 props 로 내려도 된다
-    const s = myState();
-    const list: Tab[] = ["tree"];
-    if (s.state === "keep" || s.state === "public") list.push("forest");
-    if (s.state === "public" || s.hasMatches) list.push("chat");
-    if (!list.includes(active)) list.push(active);
     let seen = true;
     try {
       seen = !!localStorage.getItem(TOUR_KEY);
@@ -59,8 +53,22 @@ export function TabBar({ active, dot }: { active: Tab; dot?: Tab }) {
       // 저장소를 못 쓰면 안내를 띄우지 않는다
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 저장소 값을 읽은 뒤 한 번 반영
-    setTabs(list);
     if (!seen) setTour(0);
+
+    let cancelled = false;
+    getMyState()
+      .then((s) => {
+        if (cancelled) return;
+        const list: Tab[] = ["tree"];
+        if (s.state === "keep" || s.state === "public") list.push("forest");
+        if (s.state === "public" || s.hasMatches) list.push("chat");
+        if (!list.includes(active)) list.push(active);
+        setTabs(list);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
   }, [active]);
 
   const endTour = () => {

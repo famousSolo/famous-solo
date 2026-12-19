@@ -57,13 +57,18 @@ export function ForestScreen() {
   // 데이터
   useEffect(() => {
     if (!user) return;
-    getForest().then((d) => {
-      setData(d);
-      setTrees(d.trees);
-      setStarsLeft(d.starsLeft);
-      setFilters((f) => ({ ...f, gender: d.seeking === "any" ? "" : d.seeking }));
-      if (d.state === "keep") getForestCount().then(setCount);
-    });
+    getForest()
+      .then((d) => {
+        setData(d);
+        setTrees(d.trees);
+        setStarsLeft(d.starsLeft);
+        setFilters((f) => ({ ...f, gender: d.seeking === "any" ? "" : d.seeking }));
+        if (d.state === "keep")
+          getForestCount()
+            .then(setCount)
+            .catch(() => undefined);
+      })
+      .catch(() => toast("숲을 불러오지 못했어요. 잠시 후 다시 시도해 주세요", 4000));
   }, [user]);
 
   const canEnter = data?.phase === "forest" && data.state === "public";
