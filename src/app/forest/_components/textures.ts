@@ -1,6 +1,6 @@
 /** 코드로 그린 숲 스프라이트 (픽셀 스타일). 나중에 실제 그림 파일로 바꿀 자리. */
 import type Phaser from "phaser";
-import type { TreeStyle } from "@/lib/mock/ai";
+import type { TreeStyle } from "@/lib/ai";
 
 type PhaserModule = typeof import("phaser");
 

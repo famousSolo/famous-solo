@@ -1,22 +1,21 @@
 /**
- * /tree (내 트리) 데이터. 지금은 가짜 DB(@/lib/mock), DB 연동 때 이 파일 안만 바꾸면 된다.
+ * /tree (내 트리) 데이터 (Supabase, 브라우저 클라이언트).
  *
- * TODO(DB) 바꿀 때 참고:
- *  - 내 트리:       supabase.from("trees").select("id, slug").eq("owner_id", user.id).maybeSingle()  (없으면 insert)
- *  - 봉인 중 개수:  supabase.rpc("my_ornament_count")   ← 개봉 전에는 내용 조회 금지 (도메인 규칙)
- *  - 개봉 후 글:    supabase.from("ornaments").select("*").eq("tree_id", treeId)  (RLS 가 approved 만 돌려줌)
- *  - 심었는지:      supabase.from("planted_trees").select("*, forest_ornaments(ornament_id)").eq("tree_id", treeId).maybeSingle()
- *  - 나무 거두기:   supabase.from("planted_trees").delete().eq("tree_id", treeId)
- *  - 숲에 공개 스위치: 끄면 거두기, 다시 켜면 마지막 설정으로 다시 심기. 지금은 마지막 설정을 이 기기에 저장한다.
- *                   DB 에서는 행을 지우는 대신 숨김 컬럼(예: planted_trees.hidden)을 두는 편이 간단하다 → 마이그레이션 필요
- *  - 키워드:        planted_trees.keywords (서버 AI 가 채움). 심기 전에는 화면에서 임시 계산
- *  - 스키마에 없는 것: keep_choice(간직 선택), thanks_message(고마워요), ever_planted(숲 리포트) → 마이그레이션 필요
+ *  - 내 트리:       trees (없으면 처음 들어올 때 만든다. RLS: 카카오 로그인 사용자만)
+ *  - 봉인 중 개수:  rpc("my_ornament_count")   ← 개봉 전에는 내용 조회 금지 (도메인 규칙)
+ *  - 개봉 후 글:    ornaments (RLS 가 개봉 후 approved 만 돌려줌)
+ *  - 심었는지:      planted_trees + forest_ornaments
+ *  - 간직 선택·고마워요: trees.keep_choice / trees.thanks_message (주인만 수정)
+ *  - 숲에 공개 스위치: 끄면 planted_trees 삭제(거두기), 다시 켜면 마지막 설정으로 다시 심기.
+ *                   마지막 설정은 이 기기에 저장한다 (다른 기기에서는 /plant 에서 다시 고른다)
+ *  - 키워드:        planted_trees.keywords. 심기 전에는 화면에서 임시 계산 (규칙 기반)
+ *  - TODO: 고마워요 메시지를 친구에게 알리는 방법은 아직 없다 (trees.thanks_message 에 저장만)
  */
+import { extractKeywords } from "@/lib/ai";
+import { getMyState, treeState, type MyTreeRow, type TreeState } from "@/lib/my-state";
 import { QUESTIONS } from "@/lib/questions";
 import type { Phase } from "@/lib/schedule";
-import { extractKeywords } from "@/lib/mock/ai";
-import { db, delay, nicknameOf, save } from "@/lib/mock/db";
-import { myState, type TreeState } from "@/lib/mock/state";
+import { createClient } from "@/lib/supabase/client";
 
 export type OrnamentView = {
   id: string;
@@ -45,33 +44,64 @@ export type MyTree = {
 };
 
 const questionText = (key: string) => QUESTIONS.find((q) => q.key === key)?.text ?? "";
+const supabase = () => createClient();
+const TREE_COLUMNS = "id, slug, keep_choice, thanks_message, ever_planted";
+
+/** 처음 들어오면 트리를 만든다 (1인 1트리) */
+async function createMyTree(userId: string): Promise<MyTreeRow> {
+  const db = supabase();
+  const ins = await db.from("trees").insert({ owner_id: userId }).select(TREE_COLUMNS).single();
+  if (!ins.error) return ins.data;
+  // 동시에 두 번 만들려 한 경우 이미 있는 트리를 쓴다
+  const again = await db.from("trees").select(TREE_COLUMNS).eq("owner_id", userId).single();
+  if (again.error) throw ins.error;
+  return again.data;
+}
 
 export async function getMyTree(): Promise<MyTree | null> {
-  await delay();
-  const d = db();
-  const me = d.session;
-  if (!me) return null;
-  const tree = d.trees.find((t) => t.owner_id === me);
-  if (!tree) return null;
-  const { state, phase, hasMatches } = myState();
-  const visible = d.ornaments.filter(
-    (o) => o.tree_id === tree.id && o.moderation_status !== "rejected",
-  );
+  const db = supabase();
+  const s = await getMyState();
+  if (!s.userId) return null;
+  const tree = s.tree ?? (await createMyTree(s.userId));
+  const state = treeState(s.phase, tree, s.planted);
+
+  const { data: profile } = await db
+    .from("profiles")
+    .select("nickname")
+    .eq("id", s.userId)
+    .maybeSingle();
   const base = {
     treeId: tree.id,
     slug: tree.slug,
-    nickname: nicknameOf(me),
+    nickname: profile?.nickname ?? "솔로",
     state,
-    phase,
-    hasMatches,
-    count: visible.length,
-    thanksMessage: tree.thanks_message ?? null,
+    phase: s.phase,
+    hasMatches: s.hasMatches,
+    thanksMessage: tree.thanks_message,
   };
-  if (state === "sealed")
-    return { ...base, ornaments: [], keywords: [], planted: null, report: null };
 
-  const approved = visible.filter((o) => o.moderation_status === "approved");
-  const ornaments: OrnamentView[] = approved.map((o) => ({
+  if (state === "sealed") {
+    const { data: count, error } = await db.rpc("my_ornament_count");
+    if (error) throw error;
+    return { ...base, count, ornaments: [], keywords: [], planted: null, report: null };
+  }
+
+  const [orn, planted] = await Promise.all([
+    db
+      .from("ornaments")
+      .select("id, question_key, answer, author_nickname, cupid_stamp, is_secret")
+      .eq("tree_id", tree.id)
+      .order("created_at"),
+    db
+      .from("planted_trees")
+      .select("keywords, forest_ornaments(ornament_id)")
+      .eq("tree_id", tree.id)
+      .maybeSingle(),
+  ]);
+  if (orn.error) throw orn.error;
+  if (planted.error) throw planted.error;
+
+  const ornaments: OrnamentView[] = orn.data.map((o) => ({
     id: o.id,
     question: questionText(o.question_key),
     answer: o.answer,
@@ -79,24 +109,32 @@ export async function getMyTree(): Promise<MyTree | null> {
     cupidStamp: o.cupid_stamp,
     isSecret: o.is_secret,
   }));
-  const p = d.planted_trees.find((x) => x.tree_id === tree.id);
-  const pickedIds = new Set(
-    d.forest_ornaments.filter((f) => f.tree_id === tree.id).map((f) => f.ornament_id),
-  );
+  const p = planted.data;
+  const pickedIds = new Set(p?.forest_ornaments.map((f) => f.ornament_id) ?? []);
+
   let report: MyTree["report"] = null;
   if (state === "memory" && (p || tree.ever_planted)) {
-    const mm = d.matches.filter((m) => m.user_a === me || m.user_b === me);
+    const [stars, matches, messages] = await Promise.all([
+      db.from("stars").select("to_tree", { count: "exact", head: true }).eq("from_user", s.userId),
+      db.from("matches").select("id", { count: "exact", head: true }),
+      db.from("messages").select("id", { count: "exact", head: true }),
+    ]);
     report = {
-      starsGiven: d.stars.filter((s) => s.from_user === me).length,
-      matches: mm.length,
-      messages: d.messages.filter((m) => mm.some((x) => x.id === m.match_id)).length,
+      starsGiven: stars.count ?? 0,
+      matches: matches.count ?? 0,
+      messages: messages.count ?? 0,
     };
   }
+
   return {
     ...base,
+    count: ornaments.length,
     ornaments,
-    keywords:
-      p?.keywords ?? (approved.length ? extractKeywords(approved.map((o) => o.answer)) : []),
+    keywords: p?.keywords.length
+      ? p.keywords
+      : ornaments.length
+        ? extractKeywords(ornaments.map((o) => o.answer))
+        : [],
     planted: p
       ? { keywords: p.keywords, ornaments: ornaments.filter((o) => pickedIds.has(o.id)) }
       : null,
@@ -104,75 +142,104 @@ export async function getMyTree(): Promise<MyTree | null> {
   };
 }
 
-/** T-03 "추억으로 간직" (TODO(DB): trees.keep_choice 컬럼 필요) */
-export async function chooseKeep() {
-  await delay();
-  const d = db();
-  const t = d.trees.find((x) => x.owner_id === d.session);
-  if (t) t.keep_choice = true;
-  save();
+async function myTreeId() {
+  const s = await getMyState();
+  if (!s.tree) throw new Error("트리가 없어요");
+  return s.tree.id;
 }
 
-/** 글을 써준 친구들에게 고마워요 (TODO(DB): 저장 위치 + 알림 방식 결정 필요) */
+/** T-03 "추억으로 간직" */
+export async function chooseKeep() {
+  const id = await myTreeId();
+  const { error } = await supabase().from("trees").update({ keep_choice: true }).eq("id", id);
+  if (error) throw error;
+}
+
+/** 글을 써준 친구들에게 고마워요. 돌려주는 값 = 글 쓴 친구 수 */
 export async function sendThanks(message: string) {
-  await delay();
   const msg = message.trim().slice(0, 200);
   if (!msg) throw new Error("메시지를 적어주세요");
-  const d = db();
-  const t = d.trees.find((x) => x.owner_id === d.session);
-  if (!t) throw new Error("트리가 없어요");
-  t.thanks_message = msg;
-  save();
-  return new Set(d.ornaments.filter((o) => o.tree_id === t.id).map((o) => o.author_id)).size;
+  const db = supabase();
+  const id = await myTreeId();
+  const { error } = await db.from("trees").update({ thanks_message: msg }).eq("id", id);
+  if (error) throw error;
+  const { data } = await db.from("ornaments").select("author_id").eq("tree_id", id);
+  return new Set((data ?? []).map((o) => o.author_id)).size;
 }
+
+type LastPlant = {
+  age_band: string;
+  region: string;
+  seeking_gender: string;
+  keywords: string[];
+  picked: string[];
+};
+const lastPlantKey = (treeId: string) => `sosol-last-plant:${treeId}`;
 
 /** G-01 숲에 공개 끄기(나무 거두기): 숲에서 빠지고 소장 모드로 (대화방은 유지). 다시 켤 수 있게 설정을 기억한다 */
 export async function withdrawTree() {
-  await delay();
-  const d = db();
-  const t = d.trees.find((x) => x.owner_id === d.session);
-  if (!t) return;
-  const planted = d.planted_trees.find((p) => p.tree_id === t.id);
-  if (planted) {
-    const picked = d.forest_ornaments.filter((f) => f.tree_id === t.id).map((f) => f.ornament_id);
+  const db = supabase();
+  const id = await myTreeId();
+  const { data: p } = await db
+    .from("planted_trees")
+    .select("age_band, region, seeking_gender, keywords, forest_ornaments(ornament_id)")
+    .eq("tree_id", id)
+    .maybeSingle();
+  if (p) {
+    const last: LastPlant = {
+      age_band: p.age_band,
+      region: p.region,
+      seeking_gender: p.seeking_gender,
+      keywords: p.keywords,
+      picked: p.forest_ornaments.map((f) => f.ornament_id),
+    };
     try {
-      localStorage.setItem(lastPlantKey(t.id), JSON.stringify({ planted, picked }));
+      localStorage.setItem(lastPlantKey(id), JSON.stringify(last));
     } catch {
       // 무시
     }
   }
-  d.planted_trees = d.planted_trees.filter((p) => p.tree_id !== t.id);
-  d.forest_ornaments = d.forest_ornaments.filter((f) => f.tree_id !== t.id);
-  t.keep_choice = true;
-  save();
+  // forest_ornaments 는 planted_trees 를 지우면 같이 지워진다 (on delete cascade)
+  const del = await db.from("planted_trees").delete().eq("tree_id", id);
+  if (del.error) throw del.error;
+  const up = await db.from("trees").update({ keep_choice: true }).eq("id", id);
+  if (up.error) throw up.error;
 }
 
 /**
  * K-01 숲에 공개 켜기: 전에 심었던 설정으로 다시 심는다.
- * 전에 심은 적이 없으면 false (화면이 /plant 로 보낸다).
+ * 이 기기에 전에 심은 기록이 없으면 false (화면이 /plant 로 보낸다).
  */
 export async function replantTree(): Promise<boolean> {
-  await delay();
-  const d = db();
-  const t = d.trees.find((x) => x.owner_id === d.session);
-  if (!t) return false;
-  let last: { planted: (typeof d.planted_trees)[number]; picked: string[] } | null = null;
+  const db = supabase();
+  const id = await myTreeId();
+  let last: LastPlant | null = null;
   try {
-    last = JSON.parse(localStorage.getItem(lastPlantKey(t.id)) ?? "null");
+    last = JSON.parse(localStorage.getItem(lastPlantKey(id)) ?? "null");
   } catch {
     // 무시
   }
   if (!last) return false;
-  d.planted_trees = d.planted_trees.filter((p) => p.tree_id !== t.id);
-  d.planted_trees.push({ ...last.planted, tree_id: t.id });
-  d.forest_ornaments = d.forest_ornaments.filter((f) => f.tree_id !== t.id);
-  last.picked.forEach((ornament_id) => d.forest_ornaments.push({ tree_id: t.id, ornament_id }));
-  t.ever_planted = true;
-  save();
+  const ins = await db.from("planted_trees").insert({
+    tree_id: id,
+    age_band: last.age_band,
+    region: last.region,
+    seeking_gender: last.seeking_gender,
+    keywords: last.keywords,
+  });
+  if (ins.error) {
+    if (ins.error.message.includes("row-level security"))
+      throw new Error("지금은 숲에 심을 수 없어요 (숲이 열린 동안, 본인인증 후 가능)");
+    throw ins.error;
+  }
+  if (last.picked.length) {
+    const fo = await db
+      .from("forest_ornaments")
+      .insert(last.picked.map((ornament_id) => ({ tree_id: id, ornament_id })));
+    if (fo.error) throw fo.error;
+  }
   return true;
 }
-
-const lastPlantKey = (treeId: string) => `sosol-last-plant:${treeId}`;
 
 /** 개봉 후 "다 읽었음" 표시 (이 기기에만 저장) */
 export const readAllKey = (treeId: string) => `sosol-read-all:${treeId}`;

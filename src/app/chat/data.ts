@@ -11,8 +11,8 @@
  */
 import { createClient } from "@/lib/supabase/client";
 import { QUESTIONS } from "@/lib/questions";
-// 규칙 기반 문장 처리 (DB 아님). 가짜 DB를 지울 때 이 함수들은 다른 곳으로 옮겨야 한다.
-import { hasScam, icebreakers, isAbusive } from "@/lib/mock/ai";
+// 규칙 기반 문장 처리 (DB 아님)
+import { hasScam, icebreakers, isAbusive } from "@/lib/ai";
 import type { Database } from "@/types/database";
 
 export type Message = Database["public"]["Tables"]["messages"]["Row"];

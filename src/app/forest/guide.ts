@@ -3,8 +3,8 @@
  * 프로토타입은 규칙 기반. 나중에 이 함수만 서버 LLM 호출로 바꾸면 된다 (입력·출력 모양 유지).
  * 도메인 규칙: 친구 글을 새로 지어내지 않는다. 있는 글을 인용만 한다.
  */
-import { KEYWORDS } from "@/lib/mock/ai";
-import type { AgeBand, Gender } from "@/lib/mock/db";
+import { KEYWORDS } from "@/lib/ai";
+import type { AgeBand, Gender } from "@/lib/types";
 import type { ForestTree } from "./data";
 
 export type GuideResult = {

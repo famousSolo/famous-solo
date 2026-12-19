@@ -1,7 +1,7 @@
 "use client";
 
-import type { AgeBand, Gender } from "@/lib/mock/db";
-import { KEYWORDS } from "@/lib/mock/ai";
+import type { AgeBand, Gender } from "@/lib/types";
+import { KEYWORDS } from "@/lib/ai";
 
 export type Filters = {
   age: AgeBand | "";

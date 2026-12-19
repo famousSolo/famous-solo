@@ -119,14 +119,14 @@ isOneToOne: false
                   ]
                 },"planted_trees": {
                   Row: {
-                    "age_band": string,"keywords": (string)[],"photo_path": string | null,"planted_at": string,"region": string,"seeking_gender": string,"tree_id": string
+                    "age_band": string,"gender": string | null,"keywords": (string)[],"photo_path": string | null,"planted_at": string,"region": string,"seeking_gender": string,"tree_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_band": string,"keywords"?: (string)[],"photo_path"?: string | null,"planted_at"?: string,"region": string,"seeking_gender": string,"tree_id": string
+                    "age_band": string,"gender"?: string | null,"keywords"?: (string)[],"photo_path"?: string | null,"planted_at"?: string,"region": string,"seeking_gender": string,"tree_id": string
                   }
                   Update: {
-                    "age_band"?: string,"keywords"?: (string)[],"photo_path"?: string | null,"planted_at"?: string,"region"?: string,"seeking_gender"?: string,"tree_id"?: string
+                    "age_band"?: string,"gender"?: string | null,"keywords"?: (string)[],"photo_path"?: string | null,"planted_at"?: string,"region"?: string,"seeking_gender"?: string,"tree_id"?: string
                   }
                   Relationships: [
                     {
@@ -193,14 +193,14 @@ isOneToOne: false
                   ]
                 },"trees": {
                   Row: {
-                    "created_at": string,"id": string,"owner_id": string,"slug": string
+                    "created_at": string,"ever_planted": boolean,"id": string,"keep_choice": boolean,"owner_id": string,"slug": string,"thanks_message": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"owner_id": string,"slug"?: string
+                    "created_at"?: string,"ever_planted"?: boolean,"id"?: string,"keep_choice"?: boolean,"owner_id": string,"slug"?: string,"thanks_message"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"owner_id"?: string,"slug"?: string
+                    "created_at"?: string,"ever_planted"?: boolean,"id"?: string,"keep_choice"?: boolean,"owner_id"?: string,"slug"?: string,"thanks_message"?: string | null
                   }
                   Relationships: [
                     {
@@ -233,6 +233,9 @@ isOneToOne: true
           Functions: {
             "daily_star_limit":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"demo_prepare":
+{ Args: { "p_user": string }; Returns: undefined
                            },
 "event_forest_closes_at":
 { Args: Record<PropertyKey, never>; Returns: string

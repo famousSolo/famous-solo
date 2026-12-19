@@ -13,7 +13,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/types/database.ts",
-    "db:test": "docker exec -i supabase_db_famous-solo psql -U postgres -v ON_ERROR_STOP=1 -f - < supabase/tests/rls_seal.sql",
+    "db:test": "docker exec -i supabase_db_famous-solo psql -U postgres -v ON_ERROR_STOP=1 -f - < supabase/tests/rls_seal.sql && docker exec -i supabase_db_famous-solo psql -U postgres -v ON_ERROR_STOP=1 -f - < supabase/tests/rls_chat.sql && docker exec -i supabase_db_famous-solo psql -U postgres -v ON_ERROR_STOP=1 -f - < supabase/tests/rls_tree.sql && docker exec -i supabase_db_famous-solo psql -U postgres -v ON_ERROR_STOP=1 -f - < supabase/tests/rls_demo.sql",
     "setup": "node scripts/setup.mjs"
   },
   "dependencies": {

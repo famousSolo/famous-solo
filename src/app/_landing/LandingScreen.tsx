@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { AppBar } from "@/components/sosol/AppBar";
 import { BottomCTA, btn } from "@/components/sosol/BottomCTA";
-import { DevPhase } from "@/components/sosol/DevPhase";
 import { SnowGlobe } from "@/components/sosol/SnowGlobe";
 import { toast, Toaster } from "@/components/sosol/Toast";
 import { useRedirectIfLoggedIn } from "@/lib/auth/useCurrentUser";
@@ -75,7 +74,6 @@ export function LandingScreen() {
         </p>
       </BottomCTA>
       <Toaster />
-      <DevPhase />
     </>
   );
 }
