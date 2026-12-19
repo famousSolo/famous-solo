@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  --forest: #0f2a1d;
+  --forest-light: #1d4430;
+  --snow: #f7f5ef;
+  --gold: #e8c26b;
+  --berry: #c0392b;
+}
+
+@theme inline {
+  --color-forest: var(--forest);
+  --color-forest-light: var(--forest-light);
+  --color-snow: var(--snow);
+  --color-gold: var(--gold);
+  --color-berry: var(--berry);
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+body {
+  background: var(--forest);
+  color: var(--snow);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+}
