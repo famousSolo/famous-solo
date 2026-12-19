@@ -37,10 +37,8 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
 }
 
 async function LoginActions({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
-  const { error, next, demo } = await searchParams;
+  const { error, next } = await searchParams;
   const to = typeof next === "string" ? next : "/tree";
-  // 체험 버튼: 배포에서는 /login?demo=1 로 들어왔을 때만
-  const showDemo = process.env.NODE_ENV !== "production" || demo === "1";
   return (
     <>
       {error && (
@@ -49,7 +47,7 @@ async function LoginActions({ searchParams }: Pick<PageProps<"/login">, "searchP
         </p>
       )}
       <KakaoLoginLink next={to} />
-      {showDemo && <DemoLoginButton />}
+      <DemoLoginButton />
     </>
   );
 }
