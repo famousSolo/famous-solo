@@ -5,14 +5,14 @@ import { useEffect, useState } from "react";
 import { AppBar } from "@/components/sosol/AppBar";
 import { btn, card } from "@/components/sosol/BottomCTA";
 import { TabBar } from "@/components/sosol/TabBar";
-import { useMockUser } from "@/lib/mock/useMockUser";
+import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import { getRooms, type RoomSummary } from "../data";
 
 const hhmm = (iso: string) =>
   new Date(iso).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
 
 export function RoomList() {
-  const user = useMockUser("/chat");
+  const user = useCurrentUser("/chat");
   const [rooms, setRooms] = useState<RoomSummary[] | null>(null);
   useEffect(() => {
     if (user) getRooms().then(setRooms);

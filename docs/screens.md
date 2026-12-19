@@ -86,7 +86,7 @@ DEV 버튼과 가짜 로그인은 `npm run dev`에서만 보이고 배포 빌드
 | 숲        | `forest`   | `getForest`, `giveStar`, `getForestCount`                     | `planted_trees` + `forest_ornaments`, `stars` insert (매칭은 트리거). 다른 사람 위치는 Realtime |
 | 대화      | `chat`     | `getRooms`, `getRoom`, `sendMessage`, `onMessage`             | `matches`, `messages`, Realtime `postgres_changes`                                              |
 
-로그인 확인은 지금 `useMockUser()`(가짜)를 쓴다. 연동 때 서버 `page.tsx`에서 `await requireKakaoUser("/경로")`로 바꾼다.
+로그인 확인은 `useCurrentUser()`(`src/lib/auth/useCurrentUser.ts`)를 쓴다. 실제 카카오 로그인 세션을 확인하고(개발 환경에서는 가짜 로그인도 인정), 가짜 저장소에도 같은 사용자로 이어준다. 모든 `data.ts`가 Supabase로 바뀌면 서버 `page.tsx`의 `await requireKakaoUser("/경로")`로 옮기고 가짜 연결 부분을 지운다.
 
 ## 스키마에 없어서 정해야 하는 것
 
