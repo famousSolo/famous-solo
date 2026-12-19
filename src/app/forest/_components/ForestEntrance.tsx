@@ -17,7 +17,9 @@ export function ForestMessage({
   return (
     <main className="px-5 pt-16 text-center">
       <div className="text-6xl">{emoji}</div>
-      <h1 className="mt-3 text-[26px] leading-snug font-extrabold">{title}</h1>
+      <h1 className="mt-3 text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
+        {title}
+      </h1>
       <p className="text-snow/70 mt-2 mb-6">{sub}</p>
       {children}
     </main>

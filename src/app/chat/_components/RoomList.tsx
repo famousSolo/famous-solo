@@ -42,11 +42,11 @@ export function RoomList() {
             </span>
             <span className="min-w-0 flex-1">
               <b className="block">{r.partner}</b>
-              <span className="block truncate text-sm text-black/50">
+              <span className="text-muted block truncate text-sm">
                 {r.last || "첫 마디를 건네보세요 👋"}
               </span>
             </span>
-            <span className="self-start text-xs text-black/45">{hhmm(r.at)}</span>
+            <span className="text-muted self-start text-xs">{hhmm(r.at)}</span>
           </Link>
         ))}
       </main>

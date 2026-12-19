@@ -50,7 +50,7 @@ export function TreeScreen() {
     if (navigator.share) {
       navigator
         .share({
-          title: "소문난 솔로",
+          title: "나무랄데 없는 사람",
           text: "친구들이 보는 나는? 내 트리에 한 마디 남겨줘 🎄",
           url: link,
         })
@@ -109,12 +109,10 @@ export function TreeScreen() {
         );
         break;
       case "keep":
-        body = <KeepView tree={tree} onRead={read} onThanksSent={thanks} />;
+        body = <KeepView tree={tree} onRead={read} onThanksSent={thanks} onChanged={load} />;
         break;
       case "public":
-        body = (
-          <PublicView tree={tree} onRead={() => read(0)} onThanksSent={thanks} onChanged={load} />
-        );
+        body = <PublicView tree={tree} onRead={read} onThanksSent={thanks} onChanged={load} />;
         break;
       case "memory":
         body = <MemoryView tree={tree} onRead={read} onThanksSent={thanks} />;

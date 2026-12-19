@@ -26,8 +26,8 @@ export function TreeCard({
     <Sheet onClose={onClose}>
       <div className="mb-1.5 flex items-center gap-2 text-[19px] font-extrabold">
         {tree.nickname}
-        {tree.mine && <small className="text-[13px] font-normal text-black/45">내 나무</small>}
-        <small className="text-[13px] font-normal text-black/45">
+        {tree.mine && <small className="text-muted text-[13px] font-normal">내 나무</small>}
+        <small className="text-muted text-[13px] font-normal">
           {ageLabel[tree.ageBand]} · {tree.region}
         </small>
       </div>
@@ -39,7 +39,7 @@ export function TreeCard({
       )}
       {tree.ornaments.map((o, i) => (
         <div key={i} className="border-t border-dashed border-black/10 py-2.5">
-          <p className="text-[13px] text-black/50">{o.question}</p>
+          <p className="text-muted text-[13px]">{o.question}</p>
           <p className="leading-relaxed">{o.answer}</p>
         </div>
       ))}
@@ -53,7 +53,7 @@ export function TreeCard({
         </button>
       )}
       {tree.mine ? (
-        <p className="text-sm text-black/45">다른 사람들에게는 이렇게 보여요.</p>
+        <p className="text-muted text-sm">다른 사람들에게는 이렇게 보여요.</p>
       ) : (
         <StarButton starred={tree.starred} onStar={onStar} />
       )}
@@ -66,14 +66,14 @@ export function StarButton({ starred, onStar }: { starred: boolean; onStar: () =
     <button
       type="button"
       disabled
-      className="bg-berry mt-2.5 min-h-12 w-full rounded-2xl font-bold text-white opacity-50"
+      className="bg-gold text-gold-ink mt-2.5 min-h-12 w-full rounded-2xl font-bold opacity-50"
     >
       ⭐ 별을 달았어요
     </button>
   ) : (
     <button
       type="button"
-      className="bg-gold mt-2.5 min-h-12 w-full rounded-2xl font-bold active:scale-[.98]"
+      className="bg-gold text-gold-ink mt-2.5 min-h-12 w-full rounded-2xl font-bold active:scale-[.98]"
       onClick={onStar}
     >
       ⭐ 별 달기
@@ -87,7 +87,7 @@ export function KeywordChips({ items }: { items: string[] }) {
       {items.map((k) => (
         <span
           key={k}
-          className="rounded-full bg-[#fff4dc] px-3 py-1 text-[13px] font-semibold text-[#7a5200]"
+          className="rounded-full bg-[#e6f2d6] px-3 py-1 text-[13px] font-semibold text-[#2d4a35]"
         >
           {k}
         </span>
@@ -98,7 +98,7 @@ export function KeywordChips({ items }: { items: string[] }) {
 
 export function Sheet({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   return (
-    <div className="text-forest fixed bottom-[calc(62px+env(safe-area-inset-bottom))] left-1/2 z-10 max-h-[62dvh] w-full max-w-md -translate-x-1/2 overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-4.5 pb-4 shadow-[0_-6px_24px_rgba(0,0,0,.35)]">
+    <div className="text-ink fixed bottom-[calc(62px+env(safe-area-inset-bottom))] left-1/2 z-10 max-h-[62dvh] w-full max-w-md -translate-x-1/2 overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-4.5 pb-4 shadow-[0_-6px_24px_rgba(0,0,0,.35)]">
       <div className="sticky top-0 z-[1] -mx-4.5 mb-1 h-9 bg-white px-4.5 pt-2.5">
         <div className="mx-auto h-[5px] w-10 rounded-full bg-black/15" />
         <button

@@ -50,7 +50,7 @@ export function Filter({
   onClose: () => void;
 }) {
   const select =
-    "min-h-[42px] w-full rounded-xl border-[1.5px] border-black/10 bg-white px-2.5 text-[15px] text-forest";
+    "min-h-[42px] w-full rounded-xl border-[1.5px] border-black/10 bg-white px-2.5 text-[15px] text-ink";
   const toggleKw = (k: string) =>
     onChange({
       ...filters,
@@ -60,7 +60,7 @@ export function Filter({
     });
   return (
     <div className="fixed top-[calc(56px+env(safe-area-inset-top))] left-1/2 z-[12] w-full max-w-md -translate-x-1/2 px-2.5">
-      <div className="text-forest rounded-2xl bg-white p-3 shadow-xl">
+      <div className="text-ink rounded-2xl bg-white p-3 shadow-xl">
         <div className="grid grid-cols-3 gap-1.5">
           <label className="sr-only" htmlFor="f-age">
             나이대
@@ -112,7 +112,7 @@ export function Filter({
               key={k}
               type="button"
               onClick={() => toggleKw(k)}
-              className={`min-h-[34px] rounded-full px-3 text-[13px] font-semibold ${filters.keywords.includes(k) ? "bg-gold text-forest" : "bg-[#f5f7f4] text-black/55"}`}
+              className={`min-h-[34px] rounded-full px-3 text-[13px] font-semibold ${filters.keywords.includes(k) ? "bg-gold text-gold-ink" : "text-muted bg-[#eef3ef]"}`}
             >
               {k}
             </button>
@@ -128,7 +128,7 @@ export function Filter({
           </button>
           <button
             type="button"
-            className="bg-gold min-h-10 flex-1 rounded-xl text-sm font-bold"
+            className="bg-gold text-gold-ink min-h-10 flex-1 rounded-xl text-sm font-bold"
             onClick={onClose}
           >
             적용

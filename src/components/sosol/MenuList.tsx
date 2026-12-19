@@ -15,12 +15,12 @@ export type MenuItem = {
 /** 아이콘 타일 + › 가 있는 설정 화면 스타일 목록 */
 export function MenuList({ items }: { items: MenuItem[] }) {
   return (
-    <div className="text-forest my-3.5 divide-y divide-black/5 overflow-hidden rounded-[18px] bg-white shadow-lg">
+    <div className="text-ink my-4 divide-y divide-black/5 overflow-hidden rounded-[20px] bg-white shadow-[0_2px_4px_rgba(0,0,0,.05),0_12px_28px_rgba(0,0,0,.15)]">
       {items.map((it) => {
         const inner: ReactNode = (
           <>
             <span
-              className={`grid size-9 shrink-0 place-items-center rounded-[11px] bg-[#f5f7f4] text-[19px] ${it.disabled ? "opacity-45" : ""}`}
+              className={`grid size-9 shrink-0 place-items-center rounded-[11px] bg-[#eef3ef] text-[19px] ${it.disabled ? "opacity-45" : ""}`}
             >
               {it.icon}
             </span>
@@ -29,7 +29,7 @@ export function MenuList({ items }: { items: MenuItem[] }) {
             >
               {it.label}
             </span>
-            {it.meta && <small className="text-[13px] text-black/45">{it.meta}</small>}
+            {it.meta && <small className="text-muted text-[13px]">{it.meta}</small>}
             <ChevronIcon className="size-[18px] shrink-0 text-black/25" />
           </>
         );

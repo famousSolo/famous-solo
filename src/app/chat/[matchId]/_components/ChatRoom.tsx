@@ -108,7 +108,7 @@ export function ChatRoom() {
           ⋯
         </button>
         {menu && (
-          <div className="text-forest absolute top-full right-2.5 z-20 overflow-hidden rounded-xl bg-white shadow-xl">
+          <div className="text-ink absolute top-full right-2.5 z-20 overflow-hidden rounded-xl bg-white shadow-xl">
             <button
               type="button"
               className="block w-40 px-4 py-3.5 text-left"
@@ -146,7 +146,7 @@ export function ChatRoom() {
 
       <button
         type="button"
-        className="bg-gold/10 w-full shrink-0 px-4 py-2.5 text-left text-sm text-[#f2dca0]"
+        className="bg-gold/10 w-full shrink-0 px-4 py-2.5 text-left text-sm text-[#d6ecb6]"
         onClick={() => setPaperOpen(!paperOpen)}
       >
         📜 친구들이 말하는 <b>{room.partner.nickname}</b> {paperOpen ? "▴" : "▾"}
@@ -157,8 +157,8 @@ export function ChatRoom() {
             ...room.ornaments,
             ...s.unlocked.map((o) => ({ ...o, question: `🔓 비밀 오너먼트 · ${o.question}` })),
           ].map((o, i) => (
-            <div key={i} className="text-forest my-2 rounded-2xl bg-white px-3.5 py-3">
-              <p className="text-[13px] text-black/50">{o.question}</p>
+            <div key={i} className="text-ink my-2 rounded-2xl bg-white px-3.5 py-3">
+              <p className="text-muted text-[13px]">{o.question}</p>
               <p className="text-[15px]">{o.answer}</p>
             </div>
           ))}
@@ -173,7 +173,7 @@ export function ChatRoom() {
 
       <div ref={list} className="flex-1 overflow-y-auto overscroll-contain px-3.5 py-3">
         {!messages.length && (
-          <p className="my-2.5 text-center text-[13px] text-[#f2dca0]">
+          <p className="my-2.5 text-center text-[13px] text-[#d6ecb6]">
             💫 {room.partner.nickname}님과 서로 별을 달았어요!
             <br />
             아래 추천 문장으로 시작해보세요
@@ -188,7 +188,7 @@ export function ChatRoom() {
                 className={`flex items-end gap-1.5 ${mine ? "flex-row-reverse" : ""} ${gap ? "mt-3" : "mt-1"}`}
               >
                 <div
-                  className={`max-w-[76%] rounded-[18px] px-3.5 py-2 text-base leading-normal break-words whitespace-pre-wrap ${mine ? "bg-gold text-forest rounded-br-md" : "text-forest rounded-bl-md bg-white"}`}
+                  className={`max-w-[76%] rounded-[18px] px-3.5 py-2 text-base leading-normal break-words whitespace-pre-wrap ${mine ? "bg-gold text-gold-ink rounded-br-md" : "text-ink rounded-bl-md bg-white"}`}
                 >
                   {m.body}
                 </div>
@@ -234,7 +234,7 @@ export function ChatRoom() {
           <input
             id="msg"
             ref={input}
-            className="text-forest min-h-11 flex-1 rounded-full border-[1.5px] border-black/10 bg-white px-4 text-base"
+            className="text-ink min-h-11 flex-1 rounded-full border-[1.5px] border-black/10 bg-white px-4 text-base"
             placeholder="메시지 보내기"
             maxLength={1000}
             autoComplete="off"
@@ -246,7 +246,7 @@ export function ChatRoom() {
           <button
             type="submit"
             aria-label="전송"
-            className="bg-berry grid size-11 shrink-0 place-items-center rounded-full text-xl font-extrabold text-white"
+            className="bg-gold text-gold-ink grid size-11 shrink-0 place-items-center rounded-full text-xl font-extrabold"
             onPointerDown={(e) => e.preventDefault()}
           >
             ↑

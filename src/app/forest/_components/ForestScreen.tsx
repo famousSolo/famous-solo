@@ -248,14 +248,14 @@ export function ForestScreen() {
           <span className={pill}>⭐ {starsLeft}</span>
           <button
             type="button"
-            className={`${pill} ${filterOpen || filterActive || guideMap.size ? "bg-gold text-forest border-gold" : ""}`}
+            className={`${pill} ${filterOpen || filterActive || guideMap.size ? "bg-gold text-gold-ink border-gold" : ""}`}
             onClick={() => setFilterOpen(!filterOpen)}
           >
             ⌕ 필터
           </button>
           <button
             type="button"
-            className={`${pill} ${listMode ? "bg-gold text-forest border-gold" : ""}`}
+            className={`${pill} ${listMode ? "bg-gold text-gold-ink border-gold" : ""}`}
             onClick={() => {
               setListMode(listMode ? null : "all");
               setSheet(null);
@@ -286,7 +286,7 @@ export function ForestScreen() {
           {tour.canNext && (
             <button
               type="button"
-              className="bg-gold text-forest h-[38px] rounded-xl px-3 text-sm font-bold"
+              className="bg-gold text-gold-ink h-[38px] rounded-xl px-3 text-sm font-bold"
               onClick={nextTour}
             >
               다음 ›

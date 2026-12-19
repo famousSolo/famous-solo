@@ -24,7 +24,7 @@ export function MemoryView({
   return (
     <>
       <p className="text-snow/50 text-[13px]">2026 크리스마스 · 숲이 닫혔어요</p>
-      <h1 className="mt-1 mb-2 text-[26px] font-extrabold tracking-tight">
+      <h1 className="mt-1 mb-2 text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
         {tree.nickname}의 트리
       </h1>
       <Chips items={tree.keywords} />
@@ -47,7 +47,7 @@ export function MemoryView({
             ).map(([label, v]) => (
               <div key={label} className="flex-1">
                 <b className="block text-[28px] font-extrabold tabular-nums">{v}</b>
-                <span className="text-[13px] text-black/50">{label}</span>
+                <span className="text-muted text-[13px]">{label}</span>
               </div>
             ))}
           </div>

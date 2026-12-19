@@ -9,13 +9,9 @@ import { toast, Toaster } from "@/components/sosol/Toast";
 import { useRedirectIfLoggedIn } from "@/lib/auth/useCurrentUser";
 
 const STEPS = [
-  { icon: "🔗", title: "내 트리 링크를 단톡방에 공유", sub: "가입은 카카오 로그인 하나면 돼요" },
-  { icon: "🤫", title: "친구들이 몰래 글을 남겨요", sub: "나는 이브 전까지 개수만 볼 수 있어요" },
-  {
-    icon: "🎁",
-    title: "12월 24일 0시, 모두 함께 개봉",
-    sub: "원하면 숲에 트리를 심고 새 인연도 만나요",
-  },
+  { title: "내 트리 링크 공유하기", sub: "친구들에게 한 마디를 부탁해요" },
+  { title: "몰래 도착한 글 기다리기", sub: "이브 전에는 개수만 볼 수 있어요" },
+  { title: "이브 자정에 함께 열기", sub: "원하면 숲에서 새 인연도 만나요" },
 ];
 const DEMO_BOXES = Array.from({ length: 7 }, () => ({}));
 
@@ -26,43 +22,57 @@ export function LandingScreen() {
   return (
     <>
       <AppBar brand />
-      <main className="px-5 pt-3">
-        <p className="text-snow/70 text-[13px] font-semibold">2026 크리스마스 한정</p>
-        <h1 className="mt-2 text-[30px] leading-tight font-extrabold tracking-tight">
+      <main className="px-5 pt-4.5 text-center">
+        <span className="border-gold/35 bg-gold/10 text-gold inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold tracking-wider">
+          ✦ 2026 CHRISTMAS STORY
+        </span>
+        <h1 className="mt-2.5 mb-2 text-[clamp(27px,7.5vw,34px)] leading-[1.24] font-extrabold tracking-[-0.045em]">
           친구들이 보는 나는
           <br />
           어떤 사람일까?
         </h1>
-        <p className="text-snow/70 mt-2 text-[15px]">
-          친구들이 남긴 글은 <b className="text-snow">크리스마스 이브 0시</b>에 열려요.
+        <p className="text-snow/75 mx-auto max-w-[310px] text-[15px] leading-relaxed">
+          친구들의 마음이 담긴 선물,
+          <br />
+          <b className="text-snow">크리스마스 이브 0시</b>에 열어보세요.
         </p>
-        <SnowGlobe
-          items={DEMO_BOXES}
-          sealed
-          label="2026 크리스마스"
-          showControls={false}
-          hint="스노우볼을 손가락으로 쓸어서 흔들어보세요"
-          onTap={() => toast("친구들의 글은 이브 0시에 열려요 🎁")}
-        />
-        <ul className="bg-forest-light/60 my-4 divide-y divide-white/10 rounded-[18px] px-4 py-1.5">
-          {STEPS.map((s) => (
-            <li key={s.title} className="flex items-center gap-3 py-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-white/5 text-[19px]">
-                {s.icon}
+        <div className="relative mx-auto max-w-[224px]">
+          <SnowGlobe
+            items={DEMO_BOXES}
+            sealed
+            label="2026 크리스마스"
+            showControls={false}
+            hint="스노우볼을 쓸어서 흔들어보세요"
+            onTap={() => toast("친구들의 글은 이브 0시에 열려요 🎁")}
+          />
+        </div>
+        <p className="text-snow/75 mx-0.5 mt-2 mb-1.5 text-left text-[13px] font-bold">
+          이렇게 시작해요
+        </p>
+        <ol className="mb-2 rounded-[18px] border border-white/10 bg-white/5 px-3.5 py-0.5 text-left">
+          {STEPS.map((s, i) => (
+            <li
+              key={s.title}
+              className="flex items-center gap-3 border-white/10 py-2.5 [&+&]:border-t"
+            >
+              <span className="bg-gold/15 text-gold grid size-[34px] shrink-0 place-items-center rounded-xl text-base">
+                {String(i + 1).padStart(2, "0")}
               </span>
               <div>
-                <b className="block text-[15px]">{s.title}</b>
-                <span className="text-snow/60 text-[13px]">{s.sub}</span>
+                <b className="block text-sm">{s.title}</b>
+                <span className="text-snow/75 block text-xs leading-snug">{s.sub}</span>
               </div>
             </li>
           ))}
-        </ul>
+        </ol>
       </main>
       <BottomCTA>
         <Link href="/tree" className={btn.primary}>
-          내 트리 만들기
+          내 트리 만들기 <span aria-hidden>→</span>
         </Link>
-        <p className="text-snow/45 mt-2 text-center text-[13px]">자기소개도, 사진도 필요 없어요</p>
+        <p className="text-snow/60 mt-1.5 text-center text-[13px]">
+          자기소개도, 사진도 필요 없어요
+        </p>
       </BottomCTA>
       <Toaster />
       <DevPhase />
