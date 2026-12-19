@@ -63,6 +63,26 @@ isOneToOne: false
       referencedColumns: ["tree_id"]
     }
                   ]
+                },"match_reads": {
+                  Row: {
+                    "last_read_at": string,"match_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_read_at"?: string,"match_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "last_read_at"?: string,"match_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "match_reads_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"matches": {
                   Row: {
                     "created_at": string,"id": string,"user_a": string,"user_b": string
@@ -258,12 +278,15 @@ isOneToOne: true
 "is_write_open":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"mark_room_read":
+{ Args: { "p_match_id": string }; Returns: undefined
+                           },
 "my_ornament_count":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "my_rooms":
 { Args: Record<PropertyKey, never>; Returns: {
-              "last_at": string,"last_body": string,"match_id": string,"partner_id": string,"partner_nickname": string
+              "last_at": string,"last_body": string,"match_id": string,"partner_id": string,"partner_nickname": string,"unread_count": number
             }[]
                            },
 "secret_unlock_every":
