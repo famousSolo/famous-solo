@@ -45,13 +45,21 @@ export function useRedirectIfLoggedIn(to: string) {
   }, [router, to]);
 }
 
-/** 현재 로그인 사용자 (익명 제외). 없으면 null */
+async function isDemo() {
+  const { data } = await createClient().rpc("am_i_demo");
+  return data === true;
+}
+
+/** 현재 로그인 사용자 (익명 친구 제외, 체험 계정 포함). 없으면 null */
 async function resolveCurrentUser(): Promise<CurrentUser | null> {
   const supabase = createClient();
   const { data } = await supabase.auth.getUser();
   const authUser = data.user;
-  setDemoSession(authUser?.app_metadata?.demo === true);
-  if (!authUser || authUser.is_anonymous) return null;
+  if (!authUser) return null;
+  // 익명 세션은 체험 계정일 때만 로그인한 사람으로 인정한다 (롤링페이퍼 쓰는 친구는 아님)
+  const demo = authUser.is_anonymous ? await isDemo() : authUser.app_metadata?.demo === true;
+  setDemoSession(demo);
+  if (authUser.is_anonymous && !demo) return null;
   const { data: profile } = await supabase
     .from("profiles")
     .select("nickname")

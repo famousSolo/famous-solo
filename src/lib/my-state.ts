@@ -66,15 +66,18 @@ export function treeState(phase: Phase, tree: MyTreeRow | null, planted: boolean
   return "unopened";
 }
 
-/** 로그인한 카카오 사용자의 상태. 로그인 안 했거나 익명이면 state = "none" */
+/** 로그인한 카카오(또는 체험) 사용자의 상태. 로그인 안 했거나 익명 친구면 state = "none" */
 export async function getMyState(): Promise<MyState> {
   const supabase = createClient();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
-  // 체험 표시는 실제 로그인한 계정 기준으로 맞춘다 (서버가 app_metadata.demo 를 넣는다)
-  setDemoSession(user?.app_metadata?.demo === true);
+  // 체험 표시는 실제 로그인한 계정 기준으로 맞춘다 (익명 체험 계정은 DB 에 물어본다)
+  const demo = user?.is_anonymous
+    ? (await supabase.rpc("am_i_demo")).data === true
+    : user?.app_metadata?.demo === true;
+  setDemoSession(demo);
   const phase = currentPhase();
-  if (!user || user.is_anonymous)
+  if (!user || (user.is_anonymous && !demo))
     return { userId: null, tree: null, planted: false, state: "none", phase, hasMatches: false };
 
   const [tree, matches] = await Promise.all([
