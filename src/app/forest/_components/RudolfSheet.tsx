@@ -40,10 +40,10 @@ export function RudolfSheet({
         </span>
         <div>
           <b>AI 루돌프</b>
-          <p className="text-[13px] text-black/50">조건을 말하면 그 나무까지 데려다줘요</p>
+          <p className="text-muted text-[13px]">조건을 말하면 그 나무까지 데려다줘요</p>
         </div>
       </div>
-      <div className="mb-2.5 rounded-[4px_16px_16px_16px] bg-[#f5f7f4] px-3.5 py-2.5 text-[15px] leading-relaxed">
+      <div className="mb-2.5 rounded-[4px_16px_16px_16px] bg-[#eef3ef] px-3.5 py-2.5 text-[15px] leading-relaxed">
         {thinking
           ? "찾아보는 중 ···"
           : (guide?.reply ?? "어떤 사람을 찾고 있어요? 말해주면 딱 맞는 나무까지 안내할게요!")}
@@ -59,7 +59,7 @@ export function RudolfSheet({
                 <KeywordChips items={g.keywords.slice(0, 3)} />
               </div>
               {g.reason && <p className="mt-1 text-[13px] text-[#6b5d45]">{g.reason}</p>}
-              {g.quote && <p className="text-[13px] text-black/45">“{g.quote}”</p>}
+              {g.quote && <p className="text-muted text-[13px]">“{g.quote}”</p>}
             </div>
           ))}
           <div className="my-2.5 flex gap-2">
@@ -72,7 +72,7 @@ export function RudolfSheet({
             </button>
             <button
               type="button"
-              className="bg-gold min-h-[46px] flex-1 rounded-2xl font-bold"
+              className="bg-gold text-gold-ink min-h-[46px] flex-1 rounded-2xl font-bold"
               onClick={onAsList}
             >
               📋 목록으로 받아보기
@@ -111,7 +111,10 @@ export function RudolfSheet({
           enterKeyHint="send"
           className="min-h-12 flex-[3] rounded-2xl border-[1.5px] border-black/10 px-3.5 text-base"
         />
-        <button type="submit" className="bg-berry min-h-12 flex-1 rounded-2xl font-bold text-white">
+        <button
+          type="submit"
+          className="bg-gold text-gold-ink min-h-12 flex-1 rounded-2xl font-bold"
+        >
           물어보기
         </button>
       </form>

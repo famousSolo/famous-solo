@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AppBar } from "@/components/sosol/AppBar";
-import { BottomCTA, btn, card } from "@/components/sosol/BottomCTA";
+import { BottomCTA, btn, card, pill } from "@/components/sosol/BottomCTA";
 import { toast, Toaster } from "@/components/sosol/Toast";
 import { MIN_ORNAMENTS_TO_PLANT } from "@/lib/questions";
 import type { AgeBand, Gender, SeekingGender } from "@/lib/mock/db";
@@ -86,17 +86,22 @@ export function PlantScreen() {
     );
 
   const select =
-    "w-full rounded-2xl border-[1.5px] border-black/10 bg-white px-4 py-3 text-base text-forest";
+    "w-full rounded-2xl border-[1.5px] border-black/10 bg-white px-4 py-3 text-base text-ink";
   return (
     <>
       <AppBar title="트리 심기" back="/tree" />
       <main className="px-5 pt-2">
-        <h1 className="mt-2 text-[26px] font-extrabold tracking-tight">숲에 트리 심기</h1>
-        <p className="text-snow/70 text-[15px]">
-          숲은 12월 24일~25일 이틀만 열려요.
-          <br />
-          사진 없이 친구들의 글로만 만나요.
-        </p>
+        <div className="border-b border-white/10 pt-2 pb-3.5">
+          <span className={pill}>✦ 크리스마스 숲</span>
+          <h1 className="mt-2.5 mb-1 text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
+            숲에 트리 심기
+          </h1>
+          <p className="text-snow/75 text-[15px]">
+            친구들의 글을 골라 내 트리를 소개해요.
+            <br />
+            숲은 12월 24일~25일 이틀만 열려요.
+          </p>
+        </div>
         {notice && <div className={card}>{notice}</div>}
         {data && !notice && (
           <>
@@ -141,18 +146,18 @@ export function PlantScreen() {
                 <label
                   key={o.id}
                   htmlFor={`o-${o.id}`}
-                  className={`text-forest my-2 flex cursor-pointer items-start gap-3 rounded-2xl border-2 bg-white px-4 py-3.5 ${picked.includes(o.id) ? "border-[#2f9e6a]" : "border-transparent"} ${o.isSecret ? "cursor-default opacity-55" : ""}`}
+                  className={`text-ink my-2 flex cursor-pointer items-start gap-3 rounded-2xl border-2 bg-white px-4 py-3.5 ${picked.includes(o.id) ? "border-[#7fb38a]" : "border-transparent"} ${o.isSecret ? "cursor-default opacity-55" : ""}`}
                 >
                   <input
                     id={`o-${o.id}`}
                     type="checkbox"
-                    className="mt-0.5 size-5.5 shrink-0 accent-[#2f9e6a]"
+                    className="mt-0.5 size-5.5 shrink-0 accent-[#7fb38a]"
                     disabled={o.isSecret}
                     checked={picked.includes(o.id)}
                     onChange={() => toggle(o.id)}
                   />
                   <div>
-                    <p className="text-[13px] text-black/50">
+                    <p className="text-muted text-[13px]">
                       {o.isSecret ? "🔒 비밀 오너먼트 · 매칭된 사람에게만 열려요" : o.question}
                     </p>
                     <p>{o.answer}</p>

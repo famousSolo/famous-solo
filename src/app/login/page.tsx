@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { AppBar } from "@/components/sosol/AppBar";
-import { BottomCTA, btn } from "@/components/sosol/BottomCTA";
+import { BottomCTA, btn, pill } from "@/components/sosol/BottomCTA";
 import { MockLoginButton } from "./_components/MockLoginButton";
 
 /** S-02 로그인. 카카오 링크(/auth/kakao?next=...)는 팀 규칙대로 유지한다. */
@@ -8,14 +8,23 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
       <AppBar back />
-      <main className="px-5 pt-5">
-        <h1 className="text-[26px] leading-snug font-extrabold tracking-tight">
+      <main className="px-5 pt-11 text-center">
+        <div
+          aria-hidden
+          className="bg-forest-light mx-auto mb-5.5 grid size-21 place-items-center rounded-[26px] text-[40px] shadow-[0_16px_38px_rgba(0,0,0,.24),inset_0_1px_rgba(255,255,255,.18)]"
+        >
+          🎄
+        </div>
+        <span className={pill}>첫 번째 선물 준비하기</span>
+        <h1 className="mt-2 mb-2.5 text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
           반가워요!
           <br />
           카카오로 시작해요
         </h1>
-        <p className="text-snow/70 mt-2 text-[15px]">
-          닉네임 외에는 받지 않아요. 친구들에게 이 닉네임으로 보여요.
+        <p className="text-snow/75 mx-auto max-w-[320px] text-[15px]">
+          닉네임 외에는 받지 않아요.
+          <br />
+          친구들이 내 트리에서 보게 될 이름이에요.
         </p>
       </main>
       <BottomCTA>

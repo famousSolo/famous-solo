@@ -41,12 +41,12 @@ export function TreeList({
         </div>
       )}
       {!trees.length && (
-        <div className="text-forest my-2 rounded-2xl bg-white p-4">조건에 맞는 나무가 없어요</div>
+        <div className="text-ink my-2 rounded-2xl bg-white p-4">조건에 맞는 나무가 없어요</div>
       )}
       {trees.map((t) => {
         const isOpen = open.has(t.treeId);
         return (
-          <div key={t.treeId} className="text-forest my-2 overflow-hidden rounded-2xl bg-white">
+          <div key={t.treeId} className="text-ink my-2 overflow-hidden rounded-2xl bg-white">
             <button
               type="button"
               className="flex min-h-[54px] w-full items-center gap-2.5 px-3.5 py-2.5 text-left"
@@ -60,7 +60,7 @@ export function TreeList({
                 {t.keywords.slice(0, 3).map((k) => (
                   <span
                     key={k}
-                    className="shrink-0 rounded-full bg-[#fff4dc] px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-[#7a5200]"
+                    className="shrink-0 rounded-full bg-[#e6f2d6] px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-[#2d4a35]"
                   >
                     {k}
                   </span>
@@ -75,7 +75,7 @@ export function TreeList({
             )}
             {isOpen && (
               <div className="border-t border-dashed border-black/10 px-3.5 pb-3">
-                <p className="pt-2 text-[13px] text-black/45">
+                <p className="text-muted pt-2 text-[13px]">
                   {ageLabel[t.ageBand]} · {t.region}
                 </p>
                 {t.ornaments.map((o, i) => (
@@ -83,7 +83,7 @@ export function TreeList({
                     key={i}
                     className="border-t border-dashed border-black/10 py-2.5 first:border-0"
                   >
-                    <p className="text-[13px] text-black/50">{o.question}</p>
+                    <p className="text-muted text-[13px]">{o.question}</p>
                     <p>{o.answer}</p>
                   </div>
                 ))}

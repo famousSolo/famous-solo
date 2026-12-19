@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppBar } from "@/components/sosol/AppBar";
-import { btn } from "@/components/sosol/BottomCTA";
+import { btn, pill } from "@/components/sosol/BottomCTA";
 import { DevPhase } from "@/components/sosol/DevPhase";
 import { SCHEDULE } from "@/lib/schedule";
 import { currentPhase, isUnsealedPhase } from "@/lib/mock/state";
@@ -45,40 +46,54 @@ export function WaitingScreen() {
   return (
     <>
       <AppBar title="자정 대기실" back="/tree" />
-      <main className="px-5 pt-8 text-center">
-        {!open ? (
-          <>
-            <p className="text-snow/50 text-[13px]">이브 자정 언박싱 대기실</p>
-            <div className="my-2 text-7xl">🎁</div>
-            <div className="text-gold text-[40px] font-extrabold tabular-nums">{time}</div>
-            <p className="text-snow/70 mt-2">
-              지금 함께 기다리는 솔로{" "}
-              <b className="text-gold tabular-nums">{people.toLocaleString()}</b>명
-            </p>
-            <p className="text-snow/45 mt-1 text-[13px]">
-              0시가 되면 모두의 선물 상자가 동시에 열려요
-            </p>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              aria-label="선물 상자 열기"
-              className="mt-4 text-[90px] transition-transform active:scale-90"
-              onClick={() => {
-                setOpening(true);
-                setTimeout(() => router.push("/tree"), 600);
-              }}
-            >
-              {opening ? "✨" : "🎁"}
-            </button>
-            <h1 className="text-[26px] font-extrabold">메리 크리스마스 이브!</h1>
-            <p className="text-snow/70 mt-2 mb-6">선물 상자를 눌러서 친구들의 글을 열어보세요</p>
-            <button type="button" className={btn.gold} onClick={() => router.push("/tree")}>
-              열어보기
-            </button>
-          </>
-        )}
+      <main className="px-5 pt-[min(9vh,72px)] text-center">
+        <div className="border-gold/20 rounded-[26px] border bg-white/5 px-5 py-7.5">
+          {!open ? (
+            <>
+              <span className={pill}>✦ 이브 자정 대기실</span>
+              <div className="bg-gold/10 mx-auto my-4.5 grid size-33 place-items-center rounded-[36px] text-[74px] shadow-[0_20px_42px_rgba(0,0,0,.18)]">
+                🎁
+              </div>
+              <h1 className="text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
+                곧 선물이 열려요
+              </h1>
+              <div className="text-gold my-4.5 text-[33px] font-extrabold tabular-nums">{time}</div>
+              <p className="text-snow/75 mb-2 text-[15px]">
+                지금 함께 기다리는 솔로{" "}
+                <b className="text-gold tabular-nums">{people.toLocaleString()}</b>명
+              </p>
+              <p className="text-snow/60 text-[13px]">
+                0시가 되면 모두의 선물 상자가 동시에 열려요
+              </p>
+              <Link href="/tree" className={`${btn.ghost} mt-4`}>
+                내 트리로 돌아가기
+              </Link>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                aria-label="선물 상자 열기"
+                className="bg-gold/10 mx-auto my-4.5 grid size-33 place-items-center rounded-[36px] text-[74px] shadow-[0_20px_42px_rgba(0,0,0,.18)] transition-transform active:scale-90"
+                onClick={() => {
+                  setOpening(true);
+                  setTimeout(() => router.push("/tree"), 600);
+                }}
+              >
+                {opening ? "✨" : "🎁"}
+              </button>
+              <h1 className="text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
+                메리 크리스마스 이브!
+              </h1>
+              <p className="text-snow/75 mt-2 mb-6 text-[15px]">
+                선물 상자를 눌러서 친구들의 글을 열어보세요
+              </p>
+              <button type="button" className={btn.gold} onClick={() => router.push("/tree")}>
+                열어보기
+              </button>
+            </>
+          )}
+        </div>
       </main>
       <DevPhase />
     </>

@@ -27,7 +27,9 @@ export function Reader({
   if (all)
     return (
       <>
-        <h1 className="text-[26px] font-extrabold">친구들이 남긴 글</h1>
+        <h1 className="text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
+          친구들이 남긴 글
+        </h1>
         {ornaments.map((o) => (
           <OrnamentCard key={o.id} o={o} />
         ))}

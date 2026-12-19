@@ -20,7 +20,7 @@ export function AppBar({
   const router = useRouter();
   const backBtnClass = "grid size-11 shrink-0 place-items-center rounded-xl active:bg-white/10";
   return (
-    <header className="bg-forest/85 sticky top-0 z-40 flex h-[calc(54px+env(safe-area-inset-top))] items-center gap-1 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header className="bg-forest/90 sticky top-0 z-40 flex h-[calc(54px+env(safe-area-inset-top))] items-center gap-1 border-b border-white/5 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       {back === true && (
         <button
           type="button"
@@ -38,7 +38,7 @@ export function AppBar({
       )}
       {brand ? (
         <div className="flex-1 pl-2.5 text-[17px] font-extrabold tracking-tight">
-          소문난 <span className="text-gold">솔로</span>
+          <span className="text-gold">나무</span>랄데 없는 사람
         </div>
       ) : (
         <div

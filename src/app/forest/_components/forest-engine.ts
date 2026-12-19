@@ -229,7 +229,7 @@ export function startForest(
       scene.add.image(W / 2 + dx, H / 2 + dy, "gift").setDepth(H / 2 + dy);
     scene.add.image(W / 2, H / 2 - 175, "sign").setDepth(H / 2 - 175);
     const signText = scene.add
-      .text(W / 2, H / 2 - 190, "소문난 솔로의 숲", {
+      .text(W / 2, H / 2 - 190, "나무랄데 없는 사람", {
         fontSize: "12px",
         fontStyle: "bold",
         color: "#fff4d1",

@@ -1,26 +1,35 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MenuList } from "@/components/sosol/MenuList";
 import { SnowGlobe } from "@/components/sosol/SnowGlobe";
+import { toast } from "@/components/sosol/Toast";
 import { MIN_ORNAMENTS_TO_PLANT } from "@/lib/questions";
-import type { MyTree } from "../data";
-import { Chips, ThanksForm } from "./parts";
+import { replantTree, type MyTree } from "../data";
+import { Chips, ThanksForm, TreeHead } from "./parts";
 import { makeShareImage } from "./share-image";
 
 const BANNER_KEY = "sosol-hide-forest-banner";
 
-/** K-01 소장 홈: 데이팅 요소 없이 기념품처럼. 숲은 25일까지 열려 있다는 작은 배너만 */
+/**
+ * K-01 소장 홈: 데이팅 요소 없이 기념품처럼. 숲은 25일까지 열려 있다는 작은 배너만.
+ * "숲에 공개" 스위치를 켜면 전에 심었던 설정으로 다시 심고, 처음이면 심기 화면으로 간다.
+ */
 export function KeepView({
   tree,
   onRead,
   onThanksSent,
+  onChanged,
 }: {
   tree: MyTree;
   onRead: (start: number) => void;
   onThanksSent: (m: string) => void;
+  onChanged: () => void;
 }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
   const [thanksOpen, setThanksOpen] = useState(false);
   const [banner, setBanner] = useState(false);
   useEffect(() => {
@@ -37,10 +46,27 @@ export function KeepView({
   const friends = new Set(tree.ornaments.map((o) => o.author)).size;
   return (
     <>
-      <p className="text-snow/50 text-[13px]">2026 크리스마스</p>
-      <h1 className="mt-1 mb-2 text-[26px] font-extrabold tracking-tight">
-        {tree.nickname}의 트리
-      </h1>
+      <TreeHead
+        nickname={tree.nickname}
+        published={false}
+        busy={busy}
+        onToggle={async (on) => {
+          if (!on) return;
+          if (tree.ornaments.length < MIN_ORNAMENTS_TO_PLANT) {
+            toast(`글이 ${MIN_ORNAMENTS_TO_PLANT}개 이상 있어야 숲에 심을 수 있어요`);
+            return;
+          }
+          setBusy(true);
+          try {
+            if (await replantTree()) {
+              toast("숲에 다시 공개했어요");
+              onChanged();
+            } else router.push("/plant");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
       <Chips items={tree.keywords} />
       <SnowGlobe
         items={tree.ornaments.map((o) => ({ recommend: o.cupidStamp, secret: o.isSecret }))}

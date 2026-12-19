@@ -125,14 +125,14 @@ export async function makeShareImage({
   }
   g.fillStyle = "rgba(255,255,255,.75)";
   g.font = font(600, 36);
-  g.fillText("소문난 솔로 · 친구들이 보는 나는?", 540, 1830);
+  g.fillText("나무랄데 없는 사람 · 친구들이 보는 나는?", 540, 1830);
 
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
   if (!blob) return;
   const file = new File([blob], "my-christmas-tree.png", { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: "소문난 솔로" });
+      await navigator.share({ files: [file], title: "나무랄데 없는 사람" });
       return;
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;

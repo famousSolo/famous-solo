@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AppBar } from "@/components/sosol/AppBar";
-import { BottomCTA, btn } from "@/components/sosol/BottomCTA";
+import { BottomCTA, btn, pill } from "@/components/sosol/BottomCTA";
 import { toast, Toaster } from "@/components/sosol/Toast";
 import { ANSWER_MAX_LENGTH, QUESTIONS, type QuestionKey } from "@/lib/questions";
 import type { Ornament } from "@/lib/mock/db";
@@ -85,7 +85,7 @@ export function WriteScreen() {
     return (
       <Message title="트리를 찾을 수 없어요 😢" sub="링크를 다시 확인해 주세요">
         <Link href="/" className={btn.gold}>
-          소문난 솔로 둘러보기
+          나무랄데 없는 사람 둘러보기
         </Link>
       </Message>
     );
@@ -117,7 +117,9 @@ export function WriteScreen() {
         <AppBar title="롤링페이퍼 쓰기" />
         <main className="px-5 pt-10 text-center">
           <div className="text-7xl">🎁</div>
-          <h1 className="mt-3 text-[26px] font-extrabold">오너먼트를 걸었어요!</h1>
+          <h1 className="mt-3 text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
+            오너먼트를 걸었어요!
+          </h1>
           <p className="text-snow/70 mt-2">
             {tree.ownerNickname}은(는) 12월 24일 0시에
             <br />이 글을 처음 읽어요.
@@ -138,13 +140,20 @@ export function WriteScreen() {
     <>
       <AppBar title="롤링페이퍼 쓰기" />
       <main className="px-5 pt-2">
-        <div className="bg-forest-light/60 flex items-center gap-3 rounded-[18px] px-4 py-3.5">
-          <span className="bg-gold/15 grid size-11 place-items-center rounded-2xl text-2xl">
+        <div className="mt-1.5 mb-4.5">
+          <span className={pill}>✦ 친구에게 전하는 한 마디</span>
+          <h1 className="mt-2.5 mb-1 text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
+            작은 선물을 남겨주세요
+          </h1>
+          <p className="text-snow/75 text-[15px]">내가 아는 이 친구의 멋진 모습을 들려주세요.</p>
+        </div>
+        <div className="border-gold/20 bg-gold/10 flex items-center gap-3 rounded-[18px] border px-4 py-3.5">
+          <span className="bg-gold/15 grid size-11 shrink-0 place-items-center rounded-[14px] text-[22px]">
             🎄
           </span>
           <div>
             <b className="block">{tree.ownerNickname}의 트리</b>
-            <span className="text-snow/60 text-[13px]">
+            <span className="text-snow/75 text-[13px]">
               이브 0시에 처음 읽게 될 한 마디를 남겨주세요
             </span>
           </div>
@@ -183,11 +192,11 @@ export function WriteScreen() {
           value={form.answer}
           onChange={(e) => set("answer", e.target.value)}
         />
-        <div className="text-snow/40 mt-1.5 text-right text-xs tabular-nums">
+        <div className="text-snow/60 mt-1.5 text-right text-xs tabular-nums">
           {form.answer.length} / {ANSWER_MAX_LENGTH}
         </div>
 
-        <div className="bg-forest-light/60 my-3 divide-y divide-white/10 rounded-[18px] px-4">
+        <div className="bg-forest-light my-3 divide-y divide-white/10 rounded-[18px] px-4">
           <Check
             id="cupid"
             checked={form.cupidStamp}
@@ -223,7 +232,7 @@ export function WriteScreen() {
 }
 
 const input =
-  "w-full rounded-2xl border-[1.5px] border-black/10 bg-white px-4 py-3 text-base text-forest focus:border-[#2f9e6a] focus:outline-none";
+  "w-full rounded-2xl border-[1.5px] border-black/10 bg-white px-4 py-3 text-base text-ink focus:border-[#7fb38a] focus:outline-none";
 
 function Label({ htmlFor, children }: { htmlFor: string; children: string }) {
   return (
@@ -268,7 +277,7 @@ function Message({ title, sub, children }: { title: string; sub: string; childre
     <>
       <AppBar title="롤링페이퍼 쓰기" />
       <main className="px-5 pt-16 text-center">
-        <h1 className="text-[26px] font-extrabold">{title}</h1>
+        <h1 className="text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">{title}</h1>
         <p className="text-snow/70 mt-2 mb-6">{sub}</p>
         {children}
       </main>

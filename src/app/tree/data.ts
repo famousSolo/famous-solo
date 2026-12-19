@@ -7,6 +7,8 @@
  *  - 개봉 후 글:    supabase.from("ornaments").select("*").eq("tree_id", treeId)  (RLS 가 approved 만 돌려줌)
  *  - 심었는지:      supabase.from("planted_trees").select("*, forest_ornaments(ornament_id)").eq("tree_id", treeId).maybeSingle()
  *  - 나무 거두기:   supabase.from("planted_trees").delete().eq("tree_id", treeId)
+ *  - 숲에 공개 스위치: 끄면 거두기, 다시 켜면 마지막 설정으로 다시 심기. 지금은 마지막 설정을 이 기기에 저장한다.
+ *                   DB 에서는 행을 지우는 대신 숨김 컬럼(예: planted_trees.hidden)을 두는 편이 간단하다 → 마이그레이션 필요
  *  - 키워드:        planted_trees.keywords (서버 AI 가 채움). 심기 전에는 화면에서 임시 계산
  *  - 스키마에 없는 것: keep_choice(간직 선택), thanks_message(고마워요), ever_planted(숲 리포트) → 마이그레이션 필요
  */
@@ -124,17 +126,53 @@ export async function sendThanks(message: string) {
   return new Set(d.ornaments.filter((o) => o.tree_id === t.id).map((o) => o.author_id)).size;
 }
 
-/** G-01 나무 거두기: 숲에서 빠지고 소장 모드로 (대화방은 유지) */
+/** G-01 숲에 공개 끄기(나무 거두기): 숲에서 빠지고 소장 모드로 (대화방은 유지). 다시 켤 수 있게 설정을 기억한다 */
 export async function withdrawTree() {
   await delay();
   const d = db();
   const t = d.trees.find((x) => x.owner_id === d.session);
   if (!t) return;
+  const planted = d.planted_trees.find((p) => p.tree_id === t.id);
+  if (planted) {
+    const picked = d.forest_ornaments.filter((f) => f.tree_id === t.id).map((f) => f.ornament_id);
+    try {
+      localStorage.setItem(lastPlantKey(t.id), JSON.stringify({ planted, picked }));
+    } catch {
+      // 무시
+    }
+  }
   d.planted_trees = d.planted_trees.filter((p) => p.tree_id !== t.id);
   d.forest_ornaments = d.forest_ornaments.filter((f) => f.tree_id !== t.id);
   t.keep_choice = true;
   save();
 }
+
+/**
+ * K-01 숲에 공개 켜기: 전에 심었던 설정으로 다시 심는다.
+ * 전에 심은 적이 없으면 false (화면이 /plant 로 보낸다).
+ */
+export async function replantTree(): Promise<boolean> {
+  await delay();
+  const d = db();
+  const t = d.trees.find((x) => x.owner_id === d.session);
+  if (!t) return false;
+  let last: { planted: (typeof d.planted_trees)[number]; picked: string[] } | null = null;
+  try {
+    last = JSON.parse(localStorage.getItem(lastPlantKey(t.id)) ?? "null");
+  } catch {
+    // 무시
+  }
+  if (!last) return false;
+  d.planted_trees = d.planted_trees.filter((p) => p.tree_id !== t.id);
+  d.planted_trees.push({ ...last.planted, tree_id: t.id });
+  d.forest_ornaments = d.forest_ornaments.filter((f) => f.tree_id !== t.id);
+  last.picked.forEach((ornament_id) => d.forest_ornaments.push({ tree_id: t.id, ornament_id }));
+  t.ever_planted = true;
+  save();
+  return true;
+}
+
+const lastPlantKey = (treeId: string) => `sosol-last-plant:${treeId}`;
 
 /** 개봉 후 "다 읽었음" 표시 (이 기기에만 저장) */
 export const readAllKey = (treeId: string) => `sosol-read-all:${treeId}`;

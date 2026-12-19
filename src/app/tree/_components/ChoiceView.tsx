@@ -25,7 +25,7 @@ export function ChoiceView({
       <p className="text-snow/50 text-[13px]">
         {n ? "마지막 글까지 다 읽었어요" : "도착한 글이 없어요"}
       </p>
-      <h1 className="mt-1 mb-2 text-[26px] leading-snug font-extrabold tracking-tight">
+      <h1 className="mt-1 mb-2 text-[28px] leading-[1.28] font-extrabold tracking-[-0.045em]">
         {n ? (
           <>
             친구 {n}명이 말하는
@@ -48,8 +48,8 @@ export function ChoiceView({
           </span>
         </button>
         {canPlant ? (
-          <Link href="/plant" className={`${choice} border-[#2f9e6a]/55`}>
-            <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-[#2f9e6a]/20 text-[26px]">
+          <Link href="/plant" className={`${choice} border-[#7fb38a]/55`}>
+            <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-[#7fb38a]/20 text-[26px]">
               🌲
             </span>
             <span>
@@ -58,8 +58,8 @@ export function ChoiceView({
             </span>
           </Link>
         ) : (
-          <button type="button" disabled className={`${choice} border-[#2f9e6a]/55`}>
-            <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-[#2f9e6a]/20 text-[26px]">
+          <button type="button" disabled className={`${choice} border-[#7fb38a]/55`}>
+            <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-[#7fb38a]/20 text-[26px]">
               🌲
             </span>
             <span>
