@@ -9,7 +9,6 @@ import { createClient } from "@/lib/supabase/client";
 /**
  * 체험 계정으로 둘러보기. 친구 글 4개가 도착한 트리로 바로 "이브 자정 이후"를 체험한다.
  * 익명 로그인 → DB 함수 start_demo() 가 그 계정을 체험 계정으로 만든다 (서버 키 불필요).
- * 배포 사이트에서는 /login?demo=1 로 들어왔을 때만 보인다 (로컬 개발에서는 항상).
  */
 export function DemoLoginButton() {
   const router = useRouter();
