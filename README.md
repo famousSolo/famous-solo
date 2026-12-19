@@ -93,5 +93,7 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres + 
 
 ## 관리자 메모 (팀장만)
 
-- 카카오 앱 설정 ([Kakao Developers](https://developers.kakao.com)): 카카오 로그인 ON, OpenID Connect ON, 동의항목은 닉네임만, 클라이언트 시크릿 ON, 리다이렉트 URI `http://localhost:3000/auth/kakao/callback` (앞뒤 공백 없이). 팀원은 모두 같은 키를 쓰므로 팀원이 할 일은 없다.
-- 배포할 때: 카카오 리다이렉트 URI에 `https://<배포도메인>/auth/kakao/callback` 추가, 플랫폼 → Web에 도메인 등록, Supabase 클라우드 대시보드에서 Kakao provider에 같은 키 입력(ID 토큰 검증용), Vercel 환경 변수 설정.
+- 카카오 앱 설정 ([Kakao Developers](https://developers.kakao.com)): 카카오 로그인 ON, OpenID Connect ON, 동의항목은 닉네임만, 클라이언트 시크릿 ON, 리다이렉트 URI는 로컬 `http://localhost:3000/auth/kakao/callback`과 운영 `https://<배포도메인>/auth/kakao/callback` (앞뒤 공백 없이). 플랫폼 → Web에 배포 도메인 등록.
+- 운영 Supabase: 프로젝트 `xldwppztvlkigunrxtnc` (서울). Auth 설정(카카오 provider, 익명 로그인, Site URL)은 대시보드에서 관리한다. `supabase/config.jsonc`는 로컬 전용이라 `config push`를 쓰지 않는다 (site_url이 localhost로 덮어써짐).
+- 마이그레이션 배포: PR이 main에 합쳐진 뒤 `npx supabase link --project-ref xldwppztvlkigunrxtnc` (최초 1회) → `npx supabase db push --remote`. 앱 코드는 Vercel이 main push 때 자동 배포한다. 새 컬럼을 쓰는 코드가 먼저 배포되면 에러가 나므로 **DB push를 먼저** 한다.
+- Vercel: 서버 지역은 `vercel.json`에서 서울(icn1)로 고정. 환경 변수는 Vercel 대시보드 → Settings → Environment Variables에 한 번 넣으면 이후 배포에 계속 쓰인다.
