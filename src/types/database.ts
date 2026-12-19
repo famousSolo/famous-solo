@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "forest_ornaments": {
+            "blocks": {
+                  Row: {
+                    "blocked_id": string,"blocker_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_id": string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_id"?: string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"forest_ornaments": {
                   Row: {
                     "ornament_id": string,"tree_id": string
                   }
@@ -137,6 +151,26 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"reports": {
+                  Row: {
+                    "created_at": string,"id": string,"match_id": string | null,"reason": string | null,"reported_id": string,"reporter_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"match_id"?: string | null,"reason"?: string | null,"reported_id": string,"reporter_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"match_id"?: string | null,"reason"?: string | null,"reported_id"?: string,"reporter_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"stars": {
                   Row: {
                     "created_at": string,"from_user": string,"to_tree": string
@@ -209,6 +243,9 @@ isOneToOne: true
 "event_write_opens_at":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"get_match_room":
+{ Args: { "p_match_id": string }; Returns: Json
+                           },
 "is_anonymous_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -222,6 +259,14 @@ isOneToOne: true
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "my_ornament_count":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"my_rooms":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "last_at": string,"last_body": string,"match_id": string,"partner_id": string,"partner_nickname": string
+            }[]
+                           },
+"secret_unlock_every":
 { Args: Record<PropertyKey, never>; Returns: number
                            }
           }

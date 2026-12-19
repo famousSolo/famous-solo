@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BackIcon } from "@/components/sosol/icons";
 import { toast, Toaster } from "@/components/sosol/Toast";
-import type { Message } from "@/lib/mock/db";
 import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import {
   block,
@@ -14,6 +13,7 @@ import {
   onMessage,
   report,
   sendMessage,
+  type Message,
   type Room,
 } from "../../data";
 
@@ -23,6 +23,7 @@ const hhmm = (iso: string) =>
 /** 키보드가 올라와도 입력창이 가려지지 않게 visualViewport 높이에 맞춘 세로 레이아웃 */
 export function ChatRoom() {
   const { matchId } = useParams<{ matchId: string }>();
+  const router = useRouter();
   const user = useCurrentUser(`/chat/${matchId}`);
   const [room, setRoom] = useState<Room | null | undefined>(undefined);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -35,13 +36,17 @@ export function ChatRoom() {
 
   useEffect(() => {
     if (!user) return;
-    getRoom(matchId).then((r) => {
-      setRoom(r);
-      setMessages(r?.messages ?? []);
-    });
+    getRoom(matchId)
+      .then((r) => {
+        setRoom(r);
+        setMessages(r?.messages ?? []);
+      })
+      .catch(() => setRoom(null));
     const off = onMessage(matchId, async (m) => {
-      setMessages((ms) => [...ms, m]);
-      setRoom(await getRoom(matchId)); // 비밀 오너먼트 공개 갱신
+      // 내가 보낸 메시지는 로컬 알림과 실시간 이벤트로 두 번 올 수 있다
+      setMessages((ms) => (ms.some((x) => x.id === m.id) ? ms : [...ms, m]));
+      const r = await getRoom(matchId).catch(() => null); // 비밀 오너먼트 공개 갱신
+      if (r) setRoom(r);
     });
     return () => void off();
   }, [user, matchId]);
@@ -109,7 +114,11 @@ export function ChatRoom() {
               className="block w-40 px-4 py-3.5 text-left"
               onClick={async () => {
                 setMenu(false);
-                toast(await report(room.partner.id));
+                try {
+                  toast(await report(room.partner.id, matchId));
+                } catch (e) {
+                  toast(e instanceof Error ? e.message : "문제가 생겼어요");
+                }
               }}
             >
               신고하기
@@ -119,7 +128,14 @@ export function ChatRoom() {
               className="text-berry block w-40 border-t border-black/5 px-4 py-3.5 text-left"
               onClick={async () => {
                 setMenu(false);
-                toast(await block(room.partner.id));
+                if (!confirm(`${room.partner.nickname}님을 차단할까요? 서로 대화할 수 없게 돼요.`))
+                  return;
+                try {
+                  toast(await block(room.partner.id));
+                  setTimeout(() => router.replace("/chat"), 800);
+                } catch (e) {
+                  toast(e instanceof Error ? e.message : "문제가 생겼어요");
+                }
               }}
             >
               차단하기
