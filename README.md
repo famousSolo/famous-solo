@@ -27,9 +27,14 @@ npm run dev                  # http://localhost:3000
 
 ### 카카오 로그인 설정
 
-1. [Kakao Developers](https://developers.kakao.com)에서 앱 생성 → 카카오 로그인 활성화
-2. Redirect URI 등록: `http://127.0.0.1:54321/auth/v1/callback` (로컬), `https://<project>.supabase.co/auth/v1/callback` (운영)
-3. REST API 키와 Client Secret을 `.env.local`의 `SUPABASE_AUTH_EXTERNAL_KAKAO_*`에 넣고 `npm run db:stop && npm run db:start`
+카카오 로그인은 앱이 직접 처리하고(OIDC, 닉네임만 요청) 받은 ID 토큰으로 Supabase 세션을 만든다. Supabase 기본 카카오 연동은 이메일·프로필 사진 동의를 강제해서 쓰지 않는다.
+
+키는 팀 내부에서 공유받아 `.env.local`의 `SUPABASE_AUTH_EXTERNAL_KAKAO_*`에 넣고 `npm run db:stop && npm run db:start`. 카카오 앱을 새로 만든다면:
+
+1. [Kakao Developers](https://developers.kakao.com)에서 앱 생성 → 카카오 로그인 ON, **OpenID Connect ON**
+2. 동의항목: 닉네임만 설정
+3. 리다이렉트 URI 등록 (앞뒤 공백 없이): `http://localhost:3000/auth/kakao/callback` (로컬), `https://<배포도메인>/auth/kakao/callback` (운영)
+4. 클라이언트 시크릿 활성화
 
 ### 다른 사람이 DB를 바꾼 걸 받았을 때
 
@@ -54,11 +59,12 @@ npm run dev                  # http://localhost:3000
 
 ```
 src/
-  app/                 라우트 (/, /login, /auth/callback)
+  app/                 라우트 (/, /login, /auth/kakao)
   lib/
     schedule.ts        일정과 단계(writing → waiting → forest → closed)
     questions.ts       질문형 롤링페이퍼 문항
     validation.ts      입력 검증 (zod)
+    auth/kakao.ts      카카오 OIDC 로그인
     supabase/          브라우저·서버·proxy용 Supabase 클라이언트
   proxy.ts             세션 갱신 (Next 16에서 middleware가 proxy로 바뀜)
   types/database.ts    생성된 DB 타입 (직접 수정 금지)

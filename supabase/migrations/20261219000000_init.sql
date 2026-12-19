@@ -54,6 +54,7 @@ begin
   values (
     new.id,
     left(coalesce(
+      nullif(new.raw_user_meta_data ->> 'nickname', ''), -- 카카오 OIDC
       nullif(new.raw_user_meta_data ->> 'name', ''),
       nullif(new.raw_user_meta_data ->> 'full_name', ''),
       nullif(new.raw_user_meta_data ->> 'user_name', ''),
