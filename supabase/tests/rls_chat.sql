@@ -63,12 +63,33 @@ begin
   assert (select last_body from public.my_rooms()) = '메시지 10', '목록에 마지막 메시지';
 end $$;
 
+-- ─── 안 읽은 메시지 수 ───
+-- A가 보낸 10개는 B에게 안 읽음, A 자신에게는 0
+do $$ begin
+  assert (select unread_count from public.my_rooms()) = 0, '내가 보낸 메시지는 안 읽음에 안 셈';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b0","role":"authenticated"}', true);
+do $$ begin
+  assert (select unread_count from public.my_rooms()) = 10, 'B는 안 읽은 메시지 10개';
+end $$;
+select public.mark_room_read('00000000-0000-0000-0000-0000000000ab');
+do $$ begin
+  assert (select unread_count from public.my_rooms()) = 0, '읽음 표시 후 0';
+  assert (select count(*) from public.match_reads) = 1, 'B는 자기 읽음 기록만 봄';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a0","role":"authenticated"}', true);
+do $$ begin
+  assert (select count(*) from public.match_reads) = 0, 'A는 B의 읽음 기록을 볼 수 없음';
+end $$;
+
 -- ─── C(제3자): 볼 수도 보낼 수도 없음 ───
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c0","role":"authenticated"}', true);
 do $$ begin
   assert public.get_match_room('00000000-0000-0000-0000-0000000000ab') is null, '제3자는 대화방 정보를 볼 수 없음';
   assert (select count(*) from public.messages) = 0, '제3자는 메시지를 볼 수 없음';
   assert (select count(*) from public.my_rooms()) = 0, '제3자 대화 목록은 비어 있음';
+  perform public.mark_room_read('00000000-0000-0000-0000-0000000000ab');
+  assert (select count(*) from public.match_reads) = 0, '제3자는 남의 방에 읽음 기록을 만들 수 없음';
   begin
     insert into public.messages (match_id, body) values ('00000000-0000-0000-0000-0000000000ab', '끼어들기');
     raise exception '제3자의 메시지 전송이 막혀야 함';

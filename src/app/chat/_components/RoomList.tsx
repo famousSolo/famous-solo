@@ -6,7 +6,7 @@ import { AppBar } from "@/components/sosol/AppBar";
 import { btn, card } from "@/components/sosol/BottomCTA";
 import { TabBar } from "@/components/sosol/TabBar";
 import { useCurrentUser } from "@/lib/auth/useCurrentUser";
-import { getRooms, type RoomSummary } from "../data";
+import { getRooms, onAnyMessage, type RoomSummary } from "../data";
 
 const hhmm = (iso: string) =>
   new Date(iso).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
@@ -15,7 +15,21 @@ export function RoomList() {
   const user = useCurrentUser("/chat");
   const [rooms, setRooms] = useState<RoomSummary[] | null>(null);
   useEffect(() => {
-    if (user) getRooms().then(setRooms);
+    if (!user) return;
+    const load = () =>
+      getRooms()
+        .then(setRooms)
+        .catch(() => undefined);
+    void load();
+    // 새 메시지가 오면 목록(마지막 메시지, 순서, 안 읽은 수)을 다시 불러온다
+    const off = onAnyMessage(() => void load());
+    // 다른 앱에 갔다가 돌아왔을 때도 갱신
+    const onVisible = () => document.visibilityState === "visible" && void load();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      off();
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [user]);
 
   return (
@@ -46,7 +60,14 @@ export function RoomList() {
                 {r.last || "첫 마디를 건네보세요 👋"}
               </span>
             </span>
-            <span className="text-muted self-start text-xs">{hhmm(r.at)}</span>
+            <span className="flex flex-col items-end gap-1 self-start">
+              <span className="text-muted text-xs">{hhmm(r.at)}</span>
+              {r.unread > 0 && (
+                <span className="bg-forest text-snow min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-bold">
+                  {r.unread > 99 ? "99+" : r.unread}
+                </span>
+              )}
+            </span>
           </Link>
         ))}
       </main>

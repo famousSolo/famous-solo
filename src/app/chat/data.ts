@@ -1,7 +1,8 @@
 /**
  * /chat 데이터 (Supabase).
  *
- *  - 대화 목록:   rpc("my_rooms")              당사자만, 차단된 방 제외
+ *  - 대화 목록:   rpc("my_rooms")              당사자만, 차단된 방 제외, 안 읽은 수 포함
+ *  - 읽음 표시:   rpc("mark_room_read")        대화방을 볼 때 호출
  *  - 대화방 정보: rpc("get_match_room")        상대 닉네임·키워드·숲에 건 글·비밀 오너먼트 (DB가 공개 여부 판단)
  *  - 메시지:      messages 테이블 (RLS: 당사자만, 차단 시 읽기·쓰기 불가)
  *  - 실시간:      Supabase Realtime postgres_changes (messages INSERT)
@@ -26,7 +27,13 @@ async function myId() {
   return data.user.id;
 }
 
-export type RoomSummary = { id: string; partner: string; last: string; at: string };
+export type RoomSummary = {
+  id: string;
+  partner: string;
+  last: string;
+  at: string;
+  unread: number;
+};
 
 export async function getRooms(): Promise<RoomSummary[]> {
   const { data, error } = await supabase().rpc("my_rooms");
@@ -36,7 +43,25 @@ export async function getRooms(): Promise<RoomSummary[]> {
     partner: r.partner_nickname,
     last: r.last_body ?? "",
     at: r.last_at,
+    unread: r.unread_count,
   }));
+}
+
+/** 대화방을 읽었다고 기록 (대화방을 열 때, 대화방에 있는 동안 새 메시지를 받을 때) */
+export async function markRead(matchId: string) {
+  await supabase().rpc("mark_room_read", { p_match_id: matchId });
+}
+
+/** 내 모든 대화방의 새 메시지 실시간 구독 (대화 목록용). RLS 때문에 내 대화방 메시지만 온다 */
+export function onAnyMessage(fn: (m: Message) => void) {
+  const db = supabase();
+  const channel = db
+    .channel("messages:mine")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) =>
+      fn(payload.new as Message),
+    )
+    .subscribe();
+  return () => void db.removeChannel(channel);
 }
 
 type QA = { question: string; answer: string };

@@ -10,6 +10,7 @@ import {
   block,
   getRoom,
   isScamWarning,
+  markRead,
   onMessage,
   report,
   sendMessage,
@@ -40,11 +41,13 @@ export function ChatRoom() {
       .then((r) => {
         setRoom(r);
         setMessages(r?.messages ?? []);
+        if (r) void markRead(matchId);
       })
       .catch(() => setRoom(null));
     const off = onMessage(matchId, async (m) => {
       // 내가 보낸 메시지는 로컬 알림과 실시간 이벤트로 두 번 올 수 있다
       setMessages((ms) => (ms.some((x) => x.id === m.id) ? ms : [...ms, m]));
+      void markRead(matchId); // 대화방을 보고 있으니 받은 메시지는 읽은 것
       const r = await getRoom(matchId).catch(() => null); // 비밀 오너먼트 공개 갱신
       if (r) setRoom(r);
     });
