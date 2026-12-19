@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AppBar } from "@/components/sosol/AppBar";
 import { BottomCTA, btn, pill } from "@/components/sosol/BottomCTA";
-import { MockLoginButton } from "./_components/MockLoginButton";
+import { DemoLoginButton } from "./_components/DemoLoginButton";
 
 /** S-02 로그인. 카카오 링크(/auth/kakao?next=...)는 팀 규칙대로 유지한다. */
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -37,8 +37,10 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
 }
 
 async function LoginActions({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
-  const { error, next } = await searchParams;
+  const { error, next, demo } = await searchParams;
   const to = typeof next === "string" ? next : "/tree";
+  // 체험 버튼: 배포에서는 /login?demo=1 로 들어왔을 때만
+  const showDemo = process.env.NODE_ENV !== "production" || demo === "1";
   return (
     <>
       {error && (
@@ -47,7 +49,7 @@ async function LoginActions({ searchParams }: Pick<PageProps<"/login">, "searchP
         </p>
       )}
       <KakaoLoginLink next={to} />
-      {process.env.NODE_ENV !== "production" && <MockLoginButton next={to} />}
+      {showDemo && <DemoLoginButton />}
     </>
   );
 }

@@ -1,18 +1,21 @@
 /**
- * /t/[slug] 데이터. 지금은 가짜 DB(@/lib/mock), DB 연동 때 이 파일 안만 바꾸면 된다.
+ * /t/[slug] (친구가 쓰는 롤링페이퍼) 데이터 (Supabase, 브라우저 클라이언트).
  *
- * TODO(DB) 바꿀 때 참고 (브라우저 클라이언트 @/lib/supabase/client):
- *  - 트리 찾기:   supabase.from("trees").select("id, owner_id, profiles(nickname)").eq("slug", slug).single()
- *  - 익명 로그인: supabase.auth.signInAnonymously()  (AGENTS.md "로그인")
- *  - 내 글:       supabase.from("ornaments").select("*").eq("tree_id", treeId).eq("author_id", user.id).maybeSingle()
- *  - 쓰기/수정/삭제: insert / update / delete (RLS 가 작성 기간·본인만 허용)
- *  - 입력 검증은 @/lib/validation 의 ornamentInput 사용
+ *  - 트리 찾기:  trees + profiles(nickname)  (링크로 들어온 친구도 볼 수 있게 공개)
+ *  - 친구 로그인: 가입 없이 익명 로그인 (signInAnonymously). 카카오로 로그인한 사람은 그 계정으로 쓴다.
+ *  - 내 글:      ornaments (RLS: 작성자 본인만 읽기, 작성 기간에만 쓰기·고치기·지우기, 내 트리에는 못 씀)
+ *  - 검수:       저장 후 서버가 규칙 기반으로 승인/거절 (actions.ts). 트리 주인은 개봉 후 승인된 글만 본다.
+ *  - 연락처·이메일·학교·회사명은 저장 전에 가린다.
  */
+import { maskPII } from "@/lib/ai";
 import type { QuestionKey } from "@/lib/questions";
-import { db, delay, nicknameOf, nowIso, save, uid, type Ornament } from "@/lib/mock/db";
-import { isAbusive, maskPII } from "@/lib/mock/ai";
-import { mockAnonLogin } from "@/lib/mock/seed";
-import { currentPhase } from "@/lib/mock/state";
+import { canWrite } from "@/lib/schedule";
+import { createClient } from "@/lib/supabase/client";
+import { ornamentInput } from "@/lib/validation";
+import type { Database } from "@/types/database";
+import { moderateOrnament } from "./actions";
+
+export type Ornament = Database["public"]["Tables"]["ornaments"]["Row"];
 
 export type TreeInfo = {
   treeId: string;
@@ -21,30 +24,53 @@ export type TreeInfo = {
   canWrite: boolean;
 };
 
+const supabase = () => createClient();
+
 export async function getTree(slug: string): Promise<TreeInfo | null> {
-  await delay();
-  const d = db();
-  const t = d.trees.find((x) => x.slug === slug);
+  const db = supabase();
+  const [{ data: t, error }, { data: auth }] = await Promise.all([
+    db.from("trees").select("id, owner_id, profiles(nickname)").eq("slug", slug).maybeSingle(),
+    db.auth.getUser(),
+  ]);
+  if (error) throw error;
   if (!t) return null;
-  const phase = currentPhase();
   return {
     treeId: t.id,
-    ownerNickname: nicknameOf(t.owner_id),
-    isMine: t.owner_id === d.session,
-    canWrite: phase === "writing" || phase === "waiting",
+    ownerNickname: t.profiles?.nickname ?? "친구",
+    isMine: t.owner_id === auth.user?.id,
+    canWrite: canWrite(),
   };
 }
 
-/** 친구는 가입 없이 익명 로그인 */
+/** 친구는 가입 없이 익명 로그인. 이미 로그인(카카오·익명)했으면 그대로 쓴다 */
 export async function ensureAnonUser() {
-  await delay();
-  return mockAnonLogin();
+  const db = supabase();
+  const { data } = await db.auth.getUser();
+  if (data.user) return data.user;
+  const res = await db.auth.signInAnonymously();
+  if (res.error) throw res.error;
+  return res.data.user;
+}
+
+/** 개발용: 내 트리에 친구로 써보기 (로그아웃 후 익명으로 다시 들어온다) */
+export async function switchToAnonForDev() {
+  await supabase().auth.signOut();
 }
 
 export async function getMyOrnament(treeId: string): Promise<Ornament | null> {
-  await delay();
-  const d = db();
-  return d.ornaments.find((o) => o.tree_id === treeId && o.author_id === d.anon_session) ?? null;
+  const db = supabase();
+  const { data: auth } = await db.auth.getUser();
+  if (!auth.user) return null;
+  const { data, error } = await db
+    .from("ornaments")
+    .select("*")
+    .eq("tree_id", treeId)
+    .eq("author_id", auth.user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
 }
 
 export type OrnamentForm = {
@@ -56,40 +82,46 @@ export type OrnamentForm = {
 };
 
 export async function saveOrnament(treeId: string, form: OrnamentForm, existingId?: string) {
-  await delay();
-  const d = db();
-  const answer = form.answer.trim();
   if (!form.authorNickname.trim()) throw new Error("닉네임을 적어주세요");
-  if (!answer) throw new Error("답을 적어주세요");
-  if (answer.length > 300) throw new Error("300자까지 쓸 수 있어요");
+  if (!form.answer.trim()) throw new Error("답을 적어주세요");
+  const parsed = ornamentInput.omit({ treeSlug: true }).safeParse(form);
+  if (!parsed.success) throw new Error("입력을 다시 확인해 주세요 (답은 300자까지)");
+  const v = parsed.data;
   const values = {
-    author_nickname: form.authorNickname.trim().slice(0, 20),
-    question_key: form.questionKey,
-    answer: maskPII(answer), // TODO(DB): 서버 검수에서 처리
-    cupid_stamp: form.cupidStamp,
-    is_secret: form.isSecret,
-    // TODO(DB): 실제로는 서버 AI 검수가 moderation_status 를 바꾼다 (pending → approved/rejected)
-    moderation_status: isAbusive(answer) ? ("rejected" as const) : ("approved" as const),
+    author_nickname: v.authorNickname,
+    question_key: v.questionKey,
+    answer: maskPII(v.answer),
+    cupid_stamp: v.cupidStamp,
+    is_secret: v.isSecret,
   };
-  if (existingId) {
-    const o = d.ornaments.find((x) => x.id === existingId && x.author_id === d.anon_session);
-    if (!o) throw new Error("글을 찾을 수 없어요");
-    Object.assign(o, values);
+
+  const db = supabase();
+  let id = existingId;
+  if (id) {
+    const { error } = await db.from("ornaments").update(values).eq("id", id);
+    if (error) throw new Error(friendly(error.message));
   } else {
-    d.ornaments.push({
-      id: uid(),
-      tree_id: treeId,
-      author_id: d.anon_session!,
-      created_at: nowIso(),
-      ...values,
-    });
+    const { data, error } = await db
+      .from("ornaments")
+      .insert({ tree_id: treeId, ...values })
+      .select("id")
+      .single();
+    if (error) throw new Error(friendly(error.message));
+    id = data.id;
   }
-  save();
+  const status = await moderateOrnament(id);
+  if (status === "rejected")
+    throw new Error("부적절한 표현이 있어서 친구에게 전달되지 않아요. 고쳐서 다시 걸어주세요");
 }
 
 export async function deleteOrnament(id: string) {
-  await delay();
-  const d = db();
-  d.ornaments = d.ornaments.filter((o) => !(o.id === id && o.author_id === d.anon_session));
-  save();
+  const { error } = await supabase().from("ornaments").delete().eq("id", id);
+  if (error) throw new Error(friendly(error.message));
+}
+
+/** RLS 에 막혔을 때 보여줄 말 (작성 기간이 끝났거나 내 트리인 경우) */
+function friendly(msg: string) {
+  return msg.includes("row-level security")
+    ? "지금은 글을 쓰거나 고칠 수 없어요 (작성 기간이 끝났거나 내 트리예요)"
+    : "저장하지 못했어요. 잠시 후 다시 시도해 주세요";
 }

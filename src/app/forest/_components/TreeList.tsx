@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { AgeBand } from "@/lib/mock/db";
+import type { AgeBand } from "@/lib/types";
 import type { ForestTree } from "../data";
 import type { GuideResult } from "../guide";
 import { StarButton } from "./TreeCard";

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { AgeBand } from "@/lib/mock/db";
+import type { AgeBand } from "@/lib/types";
 import type { ForestTree } from "../data";
 
 /** 나무 카드 (아래에서 올라오는 시트). 오너먼트 개수·받은 별 개수는 보여주지 않는다 */

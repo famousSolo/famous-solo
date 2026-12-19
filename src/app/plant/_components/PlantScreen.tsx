@@ -7,12 +7,12 @@ import { AppBar } from "@/components/sosol/AppBar";
 import { BottomCTA, btn, card, pill } from "@/components/sosol/BottomCTA";
 import { toast, Toaster } from "@/components/sosol/Toast";
 import { MIN_ORNAMENTS_TO_PLANT } from "@/lib/questions";
-import type { AgeBand, Gender, SeekingGender } from "@/lib/mock/db";
+import type { AgeBand, Gender, SeekingGender } from "@/lib/types";
 import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import {
   AGE_BANDS,
   getPlantData,
-  mockVerify,
+  verify,
   plantTree,
   REGIONS,
   SEEKING,
@@ -52,7 +52,7 @@ export function PlantScreen() {
     try {
       if (!data?.verified) {
         if (!adult) throw new Error("만 19세 이상 본인인증이 필요해요");
-        await mockVerify(gender);
+        await verify(gender);
       }
       await plantTree({ ageBand, region, seeking, picked });
       router.push("/tree");

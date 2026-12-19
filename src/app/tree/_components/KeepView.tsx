@@ -62,6 +62,8 @@ export function KeepView({
               toast("숲에 다시 공개했어요");
               onChanged();
             } else router.push("/plant");
+          } catch (e) {
+            toast(e instanceof Error ? e.message : "문제가 생겼어요", 4000);
           } finally {
             setBusy(false);
           }
