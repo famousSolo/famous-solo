@@ -84,7 +84,7 @@ DEV 버튼과 가짜 로그인은 `npm run dev`에서만 보이고 배포 빌드
 | 대기실    | `waiting`  | (화면 안)                                                     | 접속자 수 → Realtime Presence                                                                   |
 | 트리 심기 | `plant`    | `getPlantData`, `mockVerify`, `plantTree`                     | `planted_trees`, `forest_ornaments`. 본인인증은 서버 전용                                       |
 | 숲        | `forest`   | `getForest`, `giveStar`, `getForestCount`                     | `planted_trees` + `forest_ornaments`, `stars` insert (매칭은 트리거). 다른 사람 위치는 Realtime |
-| 대화      | `chat`     | `getRooms`, `getRoom`, `sendMessage`, `onMessage`             | **연동 완료.** `my_rooms()`, `get_match_room()`, `messages`, Realtime, `reports`/`blocks`       |
+| 대화      | `chat`     | `getRooms`, `getRoom`, `sendMessage`, `onMessage`             | `matches`, `messages`, Realtime `postgres_changes`                                              |
 
 로그인 확인은 `useCurrentUser()`(`src/lib/auth/useCurrentUser.ts`)를 쓴다. 실제 카카오 로그인 세션을 확인하고(개발 환경에서는 가짜 로그인도 인정), 가짜 저장소에도 같은 사용자로 이어준다. 모든 `data.ts`가 Supabase로 바뀌면 서버 `page.tsx`의 `await requireKakaoUser("/경로")`로 옮기고 가짜 연결 부분을 지운다.
 
@@ -92,15 +92,15 @@ DEV 버튼과 가짜 로그인은 `npm run dev`에서만 보이고 배포 빌드
 
 마이그레이션을 새 파일로 추가해야 한다(AGENTS.md "스키마 바꾸는 법"). 여러 사람이 쓰는 테이블이면 팀 채팅에 먼저 알린다.
 
-| 기능                      | 쓰는 곳                      | 필요한 것                                                                      |
-| ------------------------- | ---------------------------- | ------------------------------------------------------------------------------ |
-| 추억으로 간직 선택        | `tree/data.ts` `chooseKeep`  | `trees`에 선택 저장 (예: `keep_choice`)                                        |
-| 고마워요 보내기           | `tree/data.ts` `sendThanks`  | 저장 위치 + 친구에게 알리는 방법                                               |
-| 숲 리포트                 | `tree/data.ts`               | 한 번이라도 심었는지 기록 (예: `ever_planted`)                                 |
-| 숲 성별 필터              | `forest/data.ts`             | `user_verifications`는 본인만 읽을 수 있어서 `planted_trees`에 성별 컬럼 필요  |
-| 비밀 오너먼트 단계적 공개 | `chat/data.ts`               | 완료: 대화 10마디마다 하나 (`secret_unlock_every()`), DB가 판단                |
-| 신고·차단                 | `chat/data.ts`               | 완료: `reports`, `blocks`. 숲에서 차단한 사람 숨기기는 숲 담당 (`blocks` 참고) |
-| 본인인증                  | `plant/data.ts` `mockVerify` | 실제 본인인증 연동 → 서버가 `user_verifications` 저장                          |
+| 기능                      | 쓰는 곳                      | 필요한 것                                                                     |
+| ------------------------- | ---------------------------- | ----------------------------------------------------------------------------- |
+| 추억으로 간직 선택        | `tree/data.ts` `chooseKeep`  | `trees`에 선택 저장 (예: `keep_choice`)                                       |
+| 고마워요 보내기           | `tree/data.ts` `sendThanks`  | 저장 위치 + 친구에게 알리는 방법                                              |
+| 숲 리포트                 | `tree/data.ts`               | 한 번이라도 심었는지 기록 (예: `ever_planted`)                                |
+| 숲 성별 필터              | `forest/data.ts`             | `user_verifications`는 본인만 읽을 수 있어서 `planted_trees`에 성별 컬럼 필요 |
+| 비밀 오너먼트 단계적 공개 | `chat/data.ts`               | RLS 정책 (몇 마디마다 열지: 로드맵 열린 결정)                                 |
+| 신고·차단                 | `chat/data.ts`               | 테이블과 흐름 (로드맵 열린 결정)                                              |
+| 본인인증                  | `plant/data.ts` `mockVerify` | 실제 본인인증 연동 → 서버가 `user_verifications` 저장                         |
 
 나무 위치·모양은 DB에 저장하지 않고 `tree_id`와 키워드로 계산한다(`forest/data.ts` `treePosition`).
 

@@ -1,4 +1,6 @@
--- 대화(채팅) 규칙 테스트. 실행: npm run db:test
+-- 대화(채팅) 규칙 테스트.
+-- 실행: docker exec -i supabase_db_famous-solo psql -U postgres -v ON_ERROR_STOP=1 -f - < supabase/tests/rls_chat.sql
+-- (npm run db:test 는 아직 rls_seal.sql 만 실행한다)
 -- 끝에 rollback 하므로 데이터가 남지 않는다.
 begin;
 
