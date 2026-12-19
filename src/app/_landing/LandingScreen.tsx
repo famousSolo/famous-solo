@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { AppBar } from "@/components/sosol/AppBar";
 import { BottomCTA, btn } from "@/components/sosol/BottomCTA";
 import { DevPhase } from "@/components/sosol/DevPhase";
 import { SnowGlobe } from "@/components/sosol/SnowGlobe";
 import { toast, Toaster } from "@/components/sosol/Toast";
-import { db } from "@/lib/mock/db";
+import { useRedirectIfLoggedIn } from "@/lib/auth/useCurrentUser";
 
 const STEPS = [
   { icon: "🔗", title: "내 트리 링크를 단톡방에 공유", sub: "가입은 카카오 로그인 하나면 돼요" },
@@ -22,11 +20,8 @@ const STEPS = [
 const DEMO_BOXES = Array.from({ length: 7 }, () => ({}));
 
 export function LandingScreen() {
-  const router = useRouter();
-  useEffect(() => {
-    // TODO(DB): 서버에서 getCurrentUser() 로 확인해 로그인한 사람은 /tree 로 redirect
-    if (db().session) router.replace("/tree");
-  }, [router]);
+  // 로그인한 사람은 바로 내 트리로
+  useRedirectIfLoggedIn("/tree");
 
   return (
     <>

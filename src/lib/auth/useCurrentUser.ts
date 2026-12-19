@@ -21,36 +21,52 @@ export function useCurrentUser(returnTo: string) {
 
   useEffect(() => {
     let cancelled = false;
-
-    (async () => {
-      const supabase = createClient();
-      const { data } = await supabase.auth.getUser();
-      const authUser = data.user;
-
-      let me: Profile | null = null;
-      if (authUser && !authUser.is_anonymous) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("nickname")
-          .eq("id", authUser.id)
-          .maybeSingle();
-        me = linkMockSession(authUser.id, profile?.nickname ?? "솔로");
-      } else if (process.env.NODE_ENV !== "production") {
-        const d = db();
-        me = d.profiles.find((p) => p.id === d.session) ?? null;
-      }
-
+    void resolveCurrentUser().then((me) => {
       if (cancelled) return;
       if (me) setUser(me);
       else router.replace(`/login?next=${encodeURIComponent(returnTo)}`);
-    })();
-
+    });
     return () => {
       cancelled = true;
     };
   }, [router, returnTo]);
 
   return user;
+}
+
+/** 로그인한 사람이면 다른 곳으로 보낸다 (랜딩 → /tree 등). 로그인 안 했으면 그대로 둔다. */
+export function useRedirectIfLoggedIn(to: string) {
+  const router = useRouter();
+  useEffect(() => {
+    let cancelled = false;
+    void resolveCurrentUser().then((me) => {
+      if (!cancelled && me) router.replace(to);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [router, to]);
+}
+
+/** 현재 카카오 로그인 사용자. 없으면 null (위 주석의 운영/개발 규칙). */
+async function resolveCurrentUser(): Promise<Profile | null> {
+  const supabase = createClient();
+  const { data } = await supabase.auth.getUser();
+  const authUser = data.user;
+
+  if (authUser && !authUser.is_anonymous) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("nickname")
+      .eq("id", authUser.id)
+      .maybeSingle();
+    return linkMockSession(authUser.id, profile?.nickname ?? "솔로");
+  }
+  if (process.env.NODE_ENV !== "production") {
+    const d = db();
+    return d.profiles.find((p) => p.id === d.session) ?? null;
+  }
+  return null;
 }
 
 /** 실제 로그인 사용자를 가짜 저장소에도 같은 id 로 등록하고 세션으로 지정한다. */
