@@ -511,4 +511,22 @@
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     },
   },
+
+  // 운영(클라우드) 프로젝트에만 적용할 값. 나머지는 위 설정을 그대로 쓴다.
+  // 반영: npx supabase config diff --remote 로 확인 → npx supabase config push --remote
+  "remotes": {
+    "production": {
+      "project_id": "xldwppztvlkigunrxtnc",
+      "auth": {
+        "site_url": "https://famous-solo.vercel.app",
+        "additional_redirect_urls": ["https://famous-solo.vercel.app/**"],
+        // 아래는 로컬 개발용 완화 설정이 운영에 덮어써지지 않도록 클라우드 기본값을 고정한 것
+        "email": { "enable_confirmations": true, "max_frequency": "1m0s", "otp_length": 8 },
+        "sms": { "enable_confirmations": true },
+        "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } },
+      },
+      "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
+      "storage": { "vector": { "enabled": false } },
+    },
+  },
 }
