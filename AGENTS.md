@@ -37,6 +37,40 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - `main`에 직접 커밋하지 않는다. `feat/<작업이름>` 브랜치를 만들고 PR로 합친다.
 - 커밋 전에 `npm run typecheck && npm run lint`를 통과시킨다. 라우트나 데이터 읽는 방식을 바꿨으면 `npm run build`도.
 - `.env.local` 등 비밀값 파일은 절대 커밋하지 않는다. 새 환경 변수를 추가하면 `.env.example`에도 키(값 없이)를 추가한다.
+- 강제 push는 자기 브랜치에만, 항상 `git push --force-with-lease`로 한다. `main`에는 절대 강제 push하지 않는다.
+
+### PR 올리기 전 순서
+
+다른 사람의 작업이 먼저 `main`에 합쳐졌을 수 있으므로, 최신 `main`을 반영하고 내 컴퓨터에서 확인한 뒤 올린다.
+
+```bash
+git fetch origin
+git rebase origin/main            # 충돌 나면 아래 "충돌 해결"
+npm install
+npm run db:reset                  # 남이 추가한 마이그레이션까지 적용 (SQL 에러가 나면 같은 걸 바꾼 것)
+npm run db:types                  # 타입이 바뀌면 같이 커밋
+npm run db:test
+npm run typecheck && npm run lint
+git push --force-with-lease       # 처음 push면 git push -u origin <브랜치>
+```
+
+### 충돌 해결
+
+1. `git status`로 충돌 파일을 확인한다.
+2. 파일별로 해결한다:
+
+| 충돌 파일               | 해결                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `src/types/database.ts` | 손으로 합치지 않는다. 아무 쪽이나 고른 뒤 `npm run db:reset && npm run db:types`로 다시 만든다                |
+| `package-lock.json`     | `main` 쪽을 고른 뒤 `npm install`로 다시 만든다                                                               |
+| `supabase/migrations/*` | 서로 다른 파일이면 충돌이 나지 않는다. 같은 파일이면 양쪽 변경을 모두 남기고 `db:reset`, `db:test`로 확인한다 |
+| 그 외 코드              | `<<<<<<<` ~ `>>>>>>>` 구간을 읽고 양쪽 의도를 모두 살려 합친다. 한쪽을 통째로 버리지 않는다                   |
+
+3. `git add <파일>` → `git rebase --continue`. 다 끝나면 위 "PR 올리기 전 순서"의 확인 명령을 다시 돌린다.
+
+- rebase 중에는 `--ours` = `main` 쪽, `--theirs` = 내 커밋 쪽이다 (merge와 반대).
+- 무엇을 했는지 모를 만큼 엉켰을 때만 `git rebase --abort`로 rebase 직전 상태로 돌아가 다시 시도한다. 작업 내용은 사라지지 않는다.
+- rebase가 부담스러우면 `git merge origin/main`으로 대신해도 된다 (강제 push 불필요).
 
 ## 구조
 
@@ -97,12 +131,27 @@ scripts/setup.mjs            로컬 환경 세팅
 - `SUPABASE_SECRET_KEY`는 RLS를 우회한다. 서버 전용 작업(검수 결과 저장, 본인인증 등)에만 쓰고 클라이언트 코드나 `NEXT_PUBLIC_` 변수에는 절대 쓰지 않는다.
 - 일정 관련 DB 규칙은 실제 시각(`now()`)을 쓴다. 지금(12월 1~23일)은 작성 기간이라 개봉 후 화면은 `NEXT_PUBLIC_FAKE_NOW`로 앱 쪽만 확인할 수 있다.
 
+### 테스트 데이터
+
+- 테스트 데이터는 각자 로컬 DB에만 있으면 된다. 공유하지 않는다.
+- `db:reset`을 하면 로컬 데이터는 모두 지워진다 (구조만 다시 만들어진다).
+- 날짜 규칙 때문에 지금은 화면에서 만들 수 없는 데이터(개봉된 글, 숲에 심은 나무, 별, 매칭)는 Studio의 Table Editor나 SQL Editor로 넣는다. Studio는 관리자 권한이라 RLS가 적용되지 않는다. 승인된 글로 보이려면 `ornaments.moderation_status = 'approved'`.
+
 ### 스키마 바꾸는 법
 
-**지금(첫 클라우드 배포 전)**: `supabase/migrations/20261219000000_init.sql`을 직접 고친다. 여러 명이 동시에 고치면 충돌하므로 PR을 작게 유지한다.
-**첫 배포 후**: 기존 마이그레이션은 절대 고치지 않고 `npx supabase migration new <이름>`으로 새 파일을 만든다.
+DB에는 **구조**(테이블, 컬럼, 함수, RLS 정책)와 **데이터**가 있다. 둘을 다르게 다룬다.
 
-고친 뒤에는 항상:
+- **구조는 반드시 마이그레이션 파일로** 바꾼다. 코드가 구조에 의존하므로, 파일로 남지 않은 구조 변경은 다른 팀원과 배포 서버에서 에러가 난다.
+- **기존 마이그레이션 파일은 고치지 않는다** (`20261219000000_init.sql` 포함). 이미 다른 사람 DB에 적용됐기 때문이다. 바꿀 게 있으면 새 파일을 만든다:
+  ```bash
+  npx supabase migration new <변경_이름>   # 예: add_ornament_color
+  ```
+  파일 이름에 시각이 붙으므로 여러 명이 동시에 만들어도 git 충돌이 나지 않고, `db:reset` 때 시각 순서대로 모두 적용된다.
+- **Studio(http://localhost:54323)에서 구조를 바꾸지 않는다.** 내 DB에만 적용되고 다음 `db:reset` 때 사라진다. 데이터를 넣고 보는 용도로는 써도 된다.
+- 여러 사람이 쓰는 테이블(`trees`, `ornaments` 등)을 바꿀 때는 팀 채팅에 미리 알리라고 사용자에게 안내한다. 두 사람이 같은 컬럼을 바꾸면 git 충돌 없이 `db:reset`에서 SQL 에러로 드러난다.
+- 클라우드 배포 이후, rebase했더니 내 마이그레이션 시각이 `main`의 최신 마이그레이션보다 앞서면 `migration new`로 새 파일을 만들어 내용을 옮긴다 (클라우드는 순서가 앞선 파일을 거부한다).
+
+마이그레이션을 추가한 뒤에는 항상:
 
 ```bash
 npm run db:reset   # 로컬 DB를 마이그레이션으로 다시 생성

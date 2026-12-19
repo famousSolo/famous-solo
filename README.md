@@ -47,14 +47,16 @@ npm run dev       # http://localhost:3000
 
 ## 매일 할 일
 
-| 상황                             | 명령                                                     |
-| -------------------------------- | -------------------------------------------------------- |
-| 컴퓨터를 켠 뒤                   | Docker Desktop 켜기 → `npm run db:start` → `npm run dev` |
-| `git pull`로 남의 작업을 받은 뒤 | `npm install` → `npm run db:reset`                       |
-| 작업 시작                        | `git switch -c feat/작업이름` (main에 직접 커밋 금지)    |
-| 작업 끝                          | `npm run typecheck && npm run lint` → push → PR          |
+| 상황                             | 명령                                                                                                                                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 컴퓨터를 켠 뒤                   | Docker Desktop 켜기 → `npm run db:start` → `npm run dev`                                                                                                                                                                  |
+| `git pull`로 남의 작업을 받은 뒤 | `npm install` → `npm run db:reset`                                                                                                                                                                                        |
+| 작업 시작                        | `git switch -c feat/작업이름` (main에 직접 커밋 금지)                                                                                                                                                                     |
+| PR 올리기 전                     | 최신 main 반영(`git fetch origin && git rebase origin/main`) → `npm run db:reset` → `npm run typecheck && npm run lint` → push → PR. 자세한 순서와 충돌 해결은 `AGENTS.md` (AI에게 "PR 올려줘"라고 하면 이 순서대로 한다) |
 
 `npm run db:reset`은 로컬 DB를 지우고 최신 구조로 다시 만든다 (로컬 테스트 데이터는 사라진다).
+
+DB 구조(테이블, 컬럼)를 바꿀 때는 Studio에서 직접 바꾸지 말고 마이그레이션 파일로 바꾼다. 다른 사람이 쓰는 테이블이면 팀 채팅에 미리 알린다.
 
 ## AI 코딩 도구 (바이브 코딩)
 
@@ -92,4 +94,4 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres + 
 ## 관리자 메모 (팀장만)
 
 - 카카오 앱 설정 ([Kakao Developers](https://developers.kakao.com)): 카카오 로그인 ON, OpenID Connect ON, 동의항목은 닉네임만, 클라이언트 시크릿 ON, 리다이렉트 URI `http://localhost:3000/auth/kakao/callback` (앞뒤 공백 없이). 팀원은 모두 같은 키를 쓰므로 팀원이 할 일은 없다.
-- 배포할 때: 카카오 리다이렉트 URI에 `https://<배포도메인>/auth/kakao/callback` 추가, 플랫폼 → Web에 도메인 등록, Supabase 클라우드 대시보드에서 Kakao provider에 같은 키 입력(ID 토큰 검증용), Vercel 환경 변수 설정. 첫 배포 후에는 `AGENTS.md`의 "첫 클라우드 배포 전" 규칙을 지운다.
+- 배포할 때: 카카오 리다이렉트 URI에 `https://<배포도메인>/auth/kakao/callback` 추가, 플랫폼 → Web에 도메인 등록, Supabase 클라우드 대시보드에서 Kakao provider에 같은 키 입력(ID 토큰 검증용), Vercel 환경 변수 설정.
