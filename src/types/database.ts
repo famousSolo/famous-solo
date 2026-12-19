@@ -251,7 +251,10 @@ isOneToOne: true
             [_ in never]: never
           }
           Functions: {
-            "daily_star_limit":
+            "am_i_demo":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"daily_star_limit":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "demo_prepare":
@@ -294,6 +297,9 @@ isOneToOne: true
                            },
 "secret_unlock_every":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"start_demo":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            }
           }
           Enums: {

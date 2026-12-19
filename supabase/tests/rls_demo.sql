@@ -62,5 +62,28 @@ do $$ begin
   assert (select count(*) from public.matches) = 1, '먼저 별을 단 봇에게 별을 달면 매칭';
 end $$;
 
+-- 익명 세션은 start_demo() 로 체험 계정이 된다 (서버 키 불필요). 카카오 계정은 못 한다
+reset role;
+insert into auth.users (id, aud, role, is_anonymous)
+values ('00000000-0000-0000-0000-0000000000e0', 'authenticated', 'authenticated', true);
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a0","role":"authenticated","is_anonymous":false}', true);
+do $$ begin
+  begin
+    perform public.start_demo();
+    raise exception '카카오(익명 아닌) 계정은 체험으로 바뀌면 안 됨';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e0","role":"authenticated","is_anonymous":true}', true);
+select public.start_demo();
+do $$ begin
+  assert public.am_i_demo(), '익명 세션이 체험 계정이 되어야 함';
+  assert (select is_adult from public.user_verifications where user_id = '00000000-0000-0000-0000-0000000000e0'),
+    '체험 계정은 본인인증이 미리 되어 있어야 함';
+  assert (select count(*) from public.trees where owner_id = '00000000-0000-0000-0000-0000000000e0') = 1,
+    '체험 트리가 만들어져야 함';
+end $$;
+
 select 'ALL DEMO TESTS PASSED' as result;
 rollback;
