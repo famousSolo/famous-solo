@@ -20,33 +20,89 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # 소문난 솔로 작업 규칙
 
-친구들이 써준 롤링페이퍼로 만나는 크리스마스 한정 데이팅 모바일 웹. 기획 요약과 할 일은 `docs/roadmap.md`, 실행 방법은 `README.md`.
+친구들이 써준 롤링페이퍼로 만나는 크리스마스 한정 데이팅 모바일 웹. 할 일과 MVP 범위는 `docs/roadmap.md`, 사람용 안내는 `README.md`.
+
+팀원은 개발 경험이 적을 수 있다. 명령을 안내할 때는 그대로 복사해 실행할 수 있게 쓰고, 이 문서와 README에 있는 절차를 따른다.
+
+## 로컬 환경
+
+- 필요한 것: Git, Node 20.9+, Docker Desktop(실행 중이어야 함). Supabase CLI는 devDependency라 `npx supabase`로 쓴다.
+- 처음 세팅과 환경 변수 문제는 모두 `npm run setup`으로 해결한다. 이 스크립트가 `.env.local`을 만들고, 로컬 Supabase를 재시작하고, URL/키를 채운다. 사람이 직접 넣는 값은 카카오 키 두 개(`SUPABASE_AUTH_EXTERNAL_KAKAO_CLIENT_ID`, `SUPABASE_AUTH_EXTERNAL_KAKAO_SECRET`)뿐이다.
+- 카카오 키가 없으면 로그인만 안 되고 나머지 개발은 가능하다. 키 값을 추측하거나 만들어내지 말고 팀장에게 받으라고 안내한다.
+- `git pull` 후에는 `npm install && npm run db:reset`.
+- 문제 해결 표는 README의 "문제 해결" 참고.
 
 ## Git
 
-- `main`에 직접 커밋하지 않는다. 기능마다 브랜치를 만들고 PR로 합친다.
-- 커밋 전에 `npm run typecheck && npm run lint`를 통과시킨다.
-- `.env.local` 등 비밀값 파일은 커밋하지 않는다. 새 환경 변수를 추가하면 `.env.example`에도 키를 추가한다.
+- `main`에 직접 커밋하지 않는다. `feat/<작업이름>` 브랜치를 만들고 PR로 합친다.
+- 커밋 전에 `npm run typecheck && npm run lint`를 통과시킨다. 라우트나 데이터 읽는 방식을 바꿨으면 `npm run build`도.
+- `.env.local` 등 비밀값 파일은 절대 커밋하지 않는다. 새 환경 변수를 추가하면 `.env.example`에도 키(값 없이)를 추가한다.
+
+## 구조
+
+```
+src/
+  app/                       라우트
+    page.tsx                 랜딩
+    login/page.tsx           로그인 화면 (디자인 자유롭게 변경 가능)
+    auth/kakao/              카카오 로그인 시작 · 콜백 (로직, 건드리지 않기)
+    auth/logout/route.ts     로그아웃 (POST)
+  lib/
+    auth/kakao.ts            카카오 OIDC 로그인 로직
+    auth/user.ts             getCurrentUser(), requireKakaoUser()
+    supabase/client.ts       브라우저용 Supabase 클라이언트 ("use client" 컴포넌트)
+    supabase/server.ts       서버용 Supabase 클라이언트 (서버 컴포넌트, 서버 액션, 라우트 핸들러)
+    supabase/proxy.ts        세션 갱신 (src/proxy.ts 에서 사용)
+    schedule.ts              일정과 단계 (writing → waiting → forest → closed)
+    questions.ts             롤링페이퍼 질문 문항
+    validation.ts            입력 검증 (zod)
+  proxy.ts                   Next 16의 middleware
+  types/database.ts          생성된 DB 타입 (직접 수정 금지, npm run db:types)
+supabase/
+  config.jsonc               로컬 Supabase 설정
+  migrations/                DB 스키마 + RLS
+  tests/                     RLS 테스트 (npm run db:test)
+scripts/setup.mjs            로컬 환경 세팅
+```
+
+## 로그인 (카카오)
+
+- 동작: `/auth/kakao` → 카카오(닉네임만 요청, OIDC) → `/auth/kakao/callback`이 ID 토큰으로 `supabase.auth.signInWithIdToken` → 세션 쿠키. Supabase 기본 카카오 OAuth(`signInWithOAuth`)는 이메일·프로필 사진 동의를 강제하므로 **쓰지 않는다**.
+- 로그인 버튼/링크는 `<a href="/auth/kakao?next=/돌아올경로">`로 만든다 (경로는 `encodeURIComponent`). 라우트 핸들러로 가야 하므로 `<Link>`가 아니라 `<a>`. 로그인 화면 디자인은 자유롭게 바꿔도 되고 이 링크만 유지하면 된다.
+- 현재 사용자: 서버에서 `getCurrentUser()` (없으면 null). 카카오 로그인이 필요한 페이지는 `await requireKakaoUser("/현재경로")`.
+- 로그아웃: `<form action="/auth/logout" method="post"><button>로그아웃</button></form>`.
+- 트리 주인은 카카오 로그인, 롤링페이퍼를 쓰는 친구는 가입 없이 익명 로그인(`supabase.auth.signInAnonymously()`)을 쓴다. 익명 사용자는 `user.is_anonymous === true`이고 트리를 만들 수 없다(RLS).
+- 프로필(`profiles`)은 가입 시 트리거가 자동으로 만든다 (닉네임 = 카카오 닉네임).
+- 카카오 콘솔 설정(리다이렉트 URI, 동의항목 등)은 팀장만 바꾼다. 팀원에게 콘솔 변경을 안내하지 않는다.
 
 ## Next.js 16
 
-- `middleware.ts` 대신 `src/proxy.ts`를 쓴다.
-- Cache Components가 켜져 있다. `new Date()`, `searchParams`, `cookies()` 같은 요청 시점 값은 `<Suspense>` 안에서 읽거나 `await io()`를 먼저 호출해야 빌드된다. 확인은 `npm run build`.
+- 이 버전은 학습 데이터와 다를 수 있다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 해당 문서를 확인한다.
+- `middleware.ts` 대신 `src/proxy.ts`.
+- Cache Components가 켜져 있다. `new Date()`, `searchParams`, `cookies()`, DB 조회 같은 요청 시점 값은 `<Suspense>` 안의 컴포넌트에서 읽거나 `await io()`(`next/cache`)를 먼저 호출해야 빌드된다. `src/app/page.tsx`, `src/app/login/page.tsx`가 예시. 확인은 `npm run build`.
+- 페이지 props 타입은 전역 `PageProps<"/경로">`, `LayoutProps<"/경로">`를 쓴다.
+
+## 화면
+
+- 모바일 웹 우선. 루트 레이아웃이 `max-w-md` 가운데 정렬을 해 둔다.
+- 색은 `globals.css`의 토큰(`bg-forest`, `text-snow`, `bg-gold`, `text-berry`)을 쓴다.
+- 사용자에게 보이는 문구는 한국어.
 
 ## Supabase / DB
 
-- 권한과 봉인 규칙은 화면이 아니라 RLS로 강제한다. 새 테이블은 RLS를 켜고 정책을 만든다.
+- 권한과 봉인 규칙은 화면이 아니라 RLS로 강제한다 (스키마 상단 주석에 규칙 목록). 새 테이블은 RLS를 켜고 정책을 만든다.
+- 화면에서 데이터를 읽고 쓸 때는 일반 Supabase 클라이언트(`lib/supabase/server.ts` 또는 `client.ts`)를 쓰고 RLS가 막게 둔다.
 - RLS 헬퍼 함수는 API에 노출되지 않는 `private` 스키마에 둔다.
 - 클라이언트가 바꾸면 안 되는 컬럼(예: `ornaments.moderation_status`)은 컬럼 단위 grant로 막는다.
-- 서버 전용 작업(검수 결과 저장, 본인인증 등)만 `SUPABASE_SECRET_KEY`를 쓴다. 이 키는 RLS를 우회하므로 클라이언트 코드에서 절대 쓰지 않는다.
-- `src/types/database.ts`는 생성 파일이다. 직접 고치지 않는다.
+- `SUPABASE_SECRET_KEY`는 RLS를 우회한다. 서버 전용 작업(검수 결과 저장, 본인인증 등)에만 쓰고 클라이언트 코드나 `NEXT_PUBLIC_` 변수에는 절대 쓰지 않는다.
+- 일정 관련 DB 규칙은 실제 시각(`now()`)을 쓴다. 지금(12월 1~23일)은 작성 기간이라 개봉 후 화면은 `NEXT_PUBLIC_FAKE_NOW`로 앱 쪽만 확인할 수 있다.
 
 ### 스키마 바꾸는 법
 
-**지금(첫 클라우드 배포 전)**: `supabase/migrations/20261219000000_init.sql`을 직접 고친다.
+**지금(첫 클라우드 배포 전)**: `supabase/migrations/20261219000000_init.sql`을 직접 고친다. 여러 명이 동시에 고치면 충돌하므로 PR을 작게 유지한다.
 **첫 배포 후**: 기존 마이그레이션은 절대 고치지 않고 `npx supabase migration new <이름>`으로 새 파일을 만든다.
 
-어느 쪽이든 고친 뒤에는:
+고친 뒤에는 항상:
 
 ```bash
 npm run db:reset   # 로컬 DB를 마이그레이션으로 다시 생성
@@ -58,13 +114,15 @@ RLS 정책을 추가하거나 바꾸면 `supabase/tests/`에 테스트도 추가
 
 ### 설정 바꾸는 법
 
-- 로그인 제공자, 리다이렉트 URL 같은 설정은 `supabase/config.jsonc`에서 바꾼다. 비밀값은 직접 쓰지 말고 `env(...)`로 읽는다.
-- 바꾼 뒤 `npm run db:stop && npm run db:start`로 재시작해야 적용된다.
+- `supabase/config.jsonc`를 고친다. 비밀값은 직접 쓰지 말고 `env(...)`로 `.env.local`에서 읽는다.
+- 바꾼 뒤 `npm run setup`(또는 `npx supabase stop && npx supabase start`)으로 재시작해야 적용된다.
 - 이 파일은 로컬에만 적용된다. 클라우드는 `npx supabase config push`로 따로 반영한다.
 
 ## 도메인 규칙
 
 - 일정 날짜는 `src/lib/schedule.ts`와 마이그레이션의 `event_*` 함수 두 곳에 있다. 바꿀 때는 둘 다 고친다.
+- 개봉 전(12/24 0시 KST 전)에는 트리 주인에게 글 내용을 절대 보여주지 않는다. 개수만(`my_ornament_count()` RPC).
 - 숲에서는 오너먼트 개수와 받은 별 개수를 보여주지 않는다 (인기 경쟁 없는 트리).
+- 숲에서는 사진을 보여주지 않는다. 사진은 대화 후 서로 동의할 때만.
 - 친구가 쓴 글을 AI가 대신 쓰지 않는다. AI는 검수와 키워드 추출에만 쓴다.
-- 사용자에게 보이는 문구는 한국어로 쓴다.
+- 카카오에서 닉네임 외의 정보를 요청하지 않는다.

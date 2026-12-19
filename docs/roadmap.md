@@ -5,7 +5,7 @@
 ## 완료 (초기 세팅)
 
 - [x] Next.js 16 + Tailwind + Supabase 프로젝트 구성
-- [x] 카카오 OAuth 콜백, 세션 갱신 proxy
+- [x] 카카오 로그인 (OIDC, 닉네임만), 세션 갱신 proxy, 로그아웃, `npm run setup`
 - [x] DB 스키마와 RLS: 프로필, 트리, 오너먼트(봉인), 트리 심기, 숲에 건 글, 별, 매칭, 메시지
 - [x] RLS 봉인 테스트
 

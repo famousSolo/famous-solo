@@ -2,80 +2,94 @@
 
 친구들이 써준 롤링페이퍼로 나를 소개하고, 크리스마스 이브 자정에 열리는 숲에서 마음 맞는 사람을 만나는 모바일 웹.
 
-## 기술 스택
+## 처음 시작하기
 
-| 영역       | 선택                                                    |
-| ---------- | ------------------------------------------------------- |
-| 프레임워크 | Next.js 16 (App Router, Cache Components) + TypeScript  |
-| 스타일     | Tailwind CSS 4                                          |
-| 백엔드     | Supabase (Postgres + RLS, Auth, Realtime, Storage)      |
-| 로그인     | 카카오 (트리 주인) / 익명 로그인 (롤링페이퍼 작성 친구) |
-| 배포       | Vercel + Supabase Cloud (예정)                          |
+### 1. 설치할 것 (한 번만)
 
-## 시작하기
+| 프로그램                                                         | 버전                | 확인 방법       |
+| ---------------------------------------------------------------- | ------------------- | --------------- |
+| [Git](https://git-scm.com)                                       | 아무거나            | `git --version` |
+| [Node.js](https://nodejs.org)                                    | 20.9 이상 (22 권장) | `node -v`       |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop) | 최신                | `docker info`   |
 
-필요한 것: Node 20+, Docker Desktop (로컬 Supabase용)
+- 설치 후에는 **터미널(VS Code 포함)을 완전히 껐다 켜야** 새 프로그램을 인식한다.
+- Windows는 Docker Desktop 설치 중 WSL2 설치를 안내하면 따른다.
+- Supabase CLI는 따로 설치하지 않는다 (`npm install`에 포함).
 
-```bash
-npm install
-cp .env.example .env.local   # 값 채우기 (아래 참고)
-npm run db:start             # 로컬 Supabase 시작 + 마이그레이션 적용
-npm run dev                  # http://localhost:3000
+### 2. 팀장에게 받을 것
+
+카카오 키 두 개뿐이다. 받으면 프로젝트 폴더의 `.env.local` 파일 맨 위 두 줄에 넣는다.
+
+```
+SUPABASE_AUTH_EXTERNAL_KAKAO_CLIENT_ID=받은값
+SUPABASE_AUTH_EXTERNAL_KAKAO_SECRET=받은값
 ```
 
-`npm run db:start`가 끝나면 `npx supabase status`로 URL과 키를 확인해 `.env.local`에 넣는다.
+키가 없어도 로그인 말고는 다 개발할 수 있다. `.env.local`은 git에 올라가지 않는다. 절대 커밋하지 않는다.
 
-### 카카오 로그인 설정
+### 3. 실행
 
-카카오 로그인은 앱이 직접 처리하고(OIDC, 닉네임만 요청) 받은 ID 토큰으로 Supabase 세션을 만든다. Supabase 기본 카카오 연동은 이메일·프로필 사진 동의를 강제해서 쓰지 않는다.
+Docker Desktop을 켜고 프로젝트 폴더에서:
 
-키는 팀 내부에서 공유받아 `.env.local`의 `SUPABASE_AUTH_EXTERNAL_KAKAO_*`에 넣고 `npm run db:stop && npm run db:start`. 카카오 앱을 새로 만든다면:
+```bash
+git clone https://github.com/famousSolo/famous-solo.git
+cd famous-solo
+npm install
+npm run setup     # .env.local 생성, 로컬 DB 시작, 값 자동 입력 (처음엔 몇 분)
+                  # → 만들어진 .env.local 에 카카오 키를 넣고 npm run setup 한 번 더
+npm run dev       # http://localhost:3000
+```
 
-1. [Kakao Developers](https://developers.kakao.com)에서 앱 생성 → 카카오 로그인 ON, **OpenID Connect ON**
-2. 동의항목: 닉네임만 설정
-3. 리다이렉트 URI 등록 (앞뒤 공백 없이): `http://localhost:3000/auth/kakao/callback` (로컬), `https://<배포도메인>/auth/kakao/callback` (운영)
-4. 클라이언트 시크릿 활성화
+| 주소                   | 내용                           |
+| ---------------------- | ------------------------------ |
+| http://localhost:3000  | 앱                             |
+| http://localhost:54323 | DB 관리 화면 (Supabase Studio) |
 
-### 다른 사람이 DB를 바꾼 걸 받았을 때
+## 매일 할 일
 
-`git pull` 후 `npm run db:reset`. (`db:start`만 하면 기존 DB가 그대로 남아 변경이 반영되지 않는다.)
+| 상황                             | 명령                                                     |
+| -------------------------------- | -------------------------------------------------------- |
+| 컴퓨터를 켠 뒤                   | Docker Desktop 켜기 → `npm run db:start` → `npm run dev` |
+| `git pull`로 남의 작업을 받은 뒤 | `npm install` → `npm run db:reset`                       |
+| 작업 시작                        | `git switch -c feat/작업이름` (main에 직접 커밋 금지)    |
+| 작업 끝                          | `npm run typecheck && npm run lint` → push → PR          |
 
-### AI 코딩 도구를 쓸 때
+`npm run db:reset`은 로컬 DB를 지우고 최신 구조로 다시 만든다 (로컬 테스트 데이터는 사라진다).
 
-작업 규칙은 `AGENTS.md`에 있다. Claude Code는 `CLAUDE.md`를 통해, Cursor·Codex 등은 `AGENTS.md`를 직접 자동으로 읽는다. 규칙을 바꿀 때는 `AGENTS.md`만 고친다.
+## AI 코딩 도구 (바이브 코딩)
+
+Claude Code, Cursor, Codex 등은 `AGENTS.md`의 프로젝트 규칙을 자동으로 읽는다 (Claude Code는 `CLAUDE.md` → `AGENTS.md`). 그래서 "트리 만들기 화면 만들어줘"처럼 요청하면 된다. 규칙을 바꿀 때는 `AGENTS.md`만 고친다.
+
+## 문제 해결
+
+| 증상                                         | 해결                                                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm: command not found`                     | Node 설치 후 터미널(또는 VS Code)을 완전히 껐다 켠다                                              |
+| `Docker 가 실행 중이 아니에요` / docker 에러 | Docker Desktop을 켜고 고래 아이콘이 멈출 때까지 기다린 뒤 다시 실행                               |
+| 포트 54321/54322 사용 중                     | `npx supabase stop --all` 후 `npm run setup`                                                      |
+| 로그인 후 `/login?error=auth`                | `npm run dev` 터미널의 `[kakao login] ...` 줄 확인. 키 오타면 `.env.local` 고치고 `npm run setup` |
+| 화면에 DB 관련 에러, 테이블/컬럼 없음        | `npm run db:reset`                                                                                |
+| 타입 에러 (`Database` 타입이 안 맞음)        | `npm run db:types`                                                                                |
 
 ## 스크립트
 
-| 명령                                    | 설명                                     |
-| --------------------------------------- | ---------------------------------------- |
-| `npm run dev` / `build` / `start`       | Next.js                                  |
-| `npm run lint` / `typecheck` / `format` | 정적 검사                                |
-| `npm run db:start` / `db:stop`          | 로컬 Supabase                            |
-| `npm run db:reset`                      | DB 초기화 후 마이그레이션 재적용         |
-| `npm run db:types`                      | DB 스키마로 `src/types/database.ts` 생성 |
-| `npm run db:test`                       | RLS 봉인 규칙 스모크 테스트              |
+| 명령                                    | 설명                                             |
+| --------------------------------------- | ------------------------------------------------ |
+| `npm run setup`                         | 로컬 환경 세팅 (DB 재시작 + `.env.local` 채우기) |
+| `npm run dev` / `build` / `start`       | Next.js                                          |
+| `npm run lint` / `typecheck` / `format` | 정적 검사, 포맷                                  |
+| `npm run db:start` / `db:stop`          | 로컬 Supabase 켜기/끄기                          |
+| `npm run db:reset`                      | DB 초기화 후 마이그레이션 재적용                 |
+| `npm run db:types`                      | DB 스키마로 `src/types/database.ts` 생성         |
+| `npm run db:test`                       | RLS 규칙 테스트                                  |
 
-## 구조
+## 기술 스택
 
-```
-src/
-  app/                 라우트 (/, /login, /auth/kakao)
-  lib/
-    schedule.ts        일정과 단계(writing → waiting → forest → closed)
-    questions.ts       질문형 롤링페이퍼 문항
-    validation.ts      입력 검증 (zod)
-    auth/kakao.ts      카카오 OIDC 로그인
-    supabase/          브라우저·서버·proxy용 Supabase 클라이언트
-  proxy.ts             세션 갱신 (Next 16에서 middleware가 proxy로 바뀜)
-  types/database.ts    생성된 DB 타입 (직접 수정 금지)
-supabase/
-  migrations/          스키마 + RLS
-  tests/               RLS 테스트
-docs/roadmap.md        MVP 범위와 할 일
-```
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres + RLS, Auth, Realtime) · 카카오 로그인(OIDC) · 배포 예정: Vercel + Supabase Cloud
 
-## 핵심 규칙은 DB가 지킨다
+구조, 규칙, 로그인 동작 방식은 `AGENTS.md`, 할 일은 `docs/roadmap.md`.
 
-봉인, 수정 기한, 별 비공개 같은 규칙은 UI가 아니라 Supabase RLS로 강제한다. 자세한 내용은 `supabase/migrations/20261219000000_init.sql` 상단 주석 참고.
+## 관리자 메모 (팀장만)
 
-일정 날짜는 두 곳에 있다: `src/lib/schedule.ts`와 마이그레이션의 `event_*` 함수. 바꿀 때는 둘 다 고친다. 화면 테스트용으로 `NEXT_PUBLIC_FAKE_NOW`를 설정하면 앱의 현재 시각을 바꿀 수 있다 (DB는 실제 시각을 쓴다).
+- 카카오 앱 설정 ([Kakao Developers](https://developers.kakao.com)): 카카오 로그인 ON, OpenID Connect ON, 동의항목은 닉네임만, 클라이언트 시크릿 ON, 리다이렉트 URI `http://localhost:3000/auth/kakao/callback` (앞뒤 공백 없이). 팀원은 모두 같은 키를 쓰므로 팀원이 할 일은 없다.
+- 배포할 때: 카카오 리다이렉트 URI에 `https://<배포도메인>/auth/kakao/callback` 추가, 플랫폼 → Web에 도메인 등록, Supabase 클라우드 대시보드에서 Kakao provider에 같은 키 입력(ID 토큰 검증용), Vercel 환경 변수 설정. 첫 배포 후에는 `AGENTS.md`의 "첫 클라우드 배포 전" 규칙을 지운다.
