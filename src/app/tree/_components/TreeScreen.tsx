@@ -6,7 +6,7 @@ import { DevPhase } from "@/components/sosol/DevPhase";
 import { LinkIcon } from "@/components/sosol/icons";
 import { TabBar } from "@/components/sosol/TabBar";
 import { toast, Toaster } from "@/components/sosol/Toast";
-import { useMockUser } from "@/lib/mock/useMockUser";
+import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import { chooseKeep, getMyTree, readAllKey, type MyTree } from "../data";
 import { ChoiceView } from "./ChoiceView";
 import { KeepView } from "./KeepView";
@@ -17,7 +17,7 @@ import { SealedView } from "./SealedView";
 
 /** 상태별 화면 전환 + 한 장씩 읽기 오버레이 */
 export function TreeScreen() {
-  const user = useMockUser("/tree");
+  const user = useCurrentUser("/tree");
   const [tree, setTree] = useState<MyTree | null>(null);
   const [reading, setReading] = useState<{ start: number; afterChoose: boolean } | null>(null);
   const [readAll, setReadAll] = useState(false);

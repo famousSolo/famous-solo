@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { BackIcon } from "@/components/sosol/icons";
 import { toast, Toaster } from "@/components/sosol/Toast";
 import type { Message } from "@/lib/mock/db";
-import { useMockUser } from "@/lib/mock/useMockUser";
+import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import {
   block,
   getRoom,
@@ -23,7 +23,7 @@ const hhmm = (iso: string) =>
 /** 키보드가 올라와도 입력창이 가려지지 않게 visualViewport 높이에 맞춘 세로 레이아웃 */
 export function ChatRoom() {
   const { matchId } = useParams<{ matchId: string }>();
-  const user = useMockUser(`/chat/${matchId}`);
+  const user = useCurrentUser(`/chat/${matchId}`);
   const [room, setRoom] = useState<Room | null | undefined>(undefined);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");

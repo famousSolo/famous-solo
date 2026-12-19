@@ -8,7 +8,7 @@ import { BottomCTA, btn, card } from "@/components/sosol/BottomCTA";
 import { toast, Toaster } from "@/components/sosol/Toast";
 import { MIN_ORNAMENTS_TO_PLANT } from "@/lib/questions";
 import type { AgeBand, Gender, SeekingGender } from "@/lib/mock/db";
-import { useMockUser } from "@/lib/mock/useMockUser";
+import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import {
   AGE_BANDS,
   getPlantData,
@@ -21,7 +21,7 @@ import {
 
 export function PlantScreen() {
   const router = useRouter();
-  const user = useMockUser("/plant");
+  const user = useCurrentUser("/plant");
   const [data, setData] = useState<PlantData | null>(null);
   const [adult, setAdult] = useState(false);
   const [gender, setGender] = useState<Gender>("male");

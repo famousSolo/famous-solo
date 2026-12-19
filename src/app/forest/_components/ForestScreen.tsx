@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import { btn } from "@/components/sosol/BottomCTA";
 import { TabBar } from "@/components/sosol/TabBar";
 import { toast, Toaster } from "@/components/sosol/Toast";
-import { useMockUser } from "@/lib/mock/useMockUser";
+import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import { getForest, getForestCount, giveStar, type ForestData, type ForestTree } from "../data";
 import { recommend, type GuideResult } from "../guide";
 import { AGE_LABEL, Filter, type Filters } from "./Filter";
@@ -18,7 +18,7 @@ import { TreeList } from "./TreeList";
 type Sheet = { kind: "card"; treeId: string } | { kind: "guide"; pinned: boolean } | null;
 
 export function ForestScreen() {
-  const user = useMockUser("/forest");
+  const user = useCurrentUser("/forest");
   const [data, setData] = useState<ForestData | null>(null);
   const [count, setCount] = useState(0);
   const [trees, setTrees] = useState<ForestTree[]>([]);
