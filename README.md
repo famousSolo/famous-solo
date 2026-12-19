@@ -31,6 +31,14 @@ npm run dev                  # http://localhost:3000
 2. Redirect URI 등록: `http://127.0.0.1:54321/auth/v1/callback` (로컬), `https://<project>.supabase.co/auth/v1/callback` (운영)
 3. REST API 키와 Client Secret을 `.env.local`의 `SUPABASE_AUTH_EXTERNAL_KAKAO_*`에 넣고 `npm run db:stop && npm run db:start`
 
+### 다른 사람이 DB를 바꾼 걸 받았을 때
+
+`git pull` 후 `npm run db:reset`. (`db:start`만 하면 기존 DB가 그대로 남아 변경이 반영되지 않는다.)
+
+### AI 코딩 도구를 쓸 때
+
+작업 규칙은 `AGENTS.md`에 있다. Claude Code는 `CLAUDE.md`를 통해, Cursor·Codex 등은 `AGENTS.md`를 직접 자동으로 읽는다. 규칙을 바꿀 때는 `AGENTS.md`만 고친다.
+
 ## 스크립트
 
 | 명령                                    | 설명                                     |
